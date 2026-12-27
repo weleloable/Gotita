@@ -26,8 +26,8 @@
 
 // Estas dos líneas las reescribe el build, buscándolas por su texto exacto.
 // Si no las encuentra, el build falla en vez de publicar un sw a medias.
-const VERSION = "1faff057018a";
-const DEL_ARRANQUE = ["./","./manifest.json","./iconos/icono-192.png","./iconos/icono-512.png","./_expo/static/js/web/entry-1faff057018a436e2794a30698ae8b38.js"];
+const VERSION = "b7566e3d0728";
+const DEL_ARRANQUE = ["./","./manifest.json","./iconos/icono-192.png","./iconos/icono-512.png","./_expo/static/js/web/entry-b7566e3d07287715376578ff96d9dacf.js"];
 
 const CACHE = `gotita-${VERSION}`;
 
@@ -56,6 +56,18 @@ self.addEventListener('activate', (evento) => {
         nombres.filter((n) => n.startsWith('gotita-') && n !== CACHE).map((n) => caches.delete(n))
       );
       await self.clients.claim();
+      // Avisa a las ventanas ya abiertas de qué versión manda ahora. Una app
+      // instalada puede llevar días abierta con el código viejo (el sw nuevo
+      // se activa solo, pero la página no se recarga); con esto sabe que se
+      // ha quedado atrás y puede ofrecer recargar. Ver `src/lib/actualizacion.ts`.
+      try {
+        const ventanas = await self.clients.matchAll({ type: 'window' });
+        for (const ventana of ventanas) {
+          ventana.postMessage({ tipo: 'version-del-sw', version: VERSION });
+        }
+      } catch (error) {
+        // Avisar es un extra: si falla, la activación no debe fallar con él.
+      }
     })()
   );
 });
