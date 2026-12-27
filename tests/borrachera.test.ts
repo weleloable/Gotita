@@ -67,7 +67,7 @@ describe('valorarTrazo', () => {
 
 describe('nivelDeBorrachera', () => {
   it('sube de sobrio a cogorza según baja el porcentaje', () => {
-    const titulos = [100, 90, 80, 60, 40, 10, 0].map((p) => nivelDeBorrachera(p).titulo);
+    const titulos = [100, 85, 75, 60, 40, 10, 0].map((p) => nivelDeBorrachera(p).titulo);
     expect(titulos).toEqual([
       'Sobrio',
       'Sobrio',
@@ -86,5 +86,19 @@ describe('figuraAlAzar', () => {
     expect(figuraAlAzar(() => 0.5)).toBe('cuadrado');
     expect(figuraAlAzar(() => 0.99)).toBe('circulo');
     expect(figuraAlAzar(() => 1)).toBe('circulo');
+  });
+});
+
+describe('exigencia de la nota', () => {
+  it('un dibujo muy malo (unos 35 px de error en 300) no pasa de "muy borracho"', () => {
+    for (const figura of FIGURAS) {
+      expect(valorarTrazo(figura, trazoConRuido(figura, 35), TAM)).toBeLessThan(40);
+    }
+  });
+
+  it('un dibujo cuidadoso (unos 6 px) sigue siendo sobrio', () => {
+    for (const figura of FIGURAS) {
+      expect(valorarTrazo(figura, trazoConRuido(figura, 6), TAM)).toBeGreaterThanOrEqual(85);
+    }
   });
 });

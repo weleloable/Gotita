@@ -124,7 +124,7 @@ export function valorarTrazo(figura: Figura, trazo: Punto[], tam: number): numbe
 
   const contorno = contornoDe(figura, tam);
   const referencia = remuestrear(contorno, paso);
-  const tolerancia = tam * 0.09;
+  const tolerancia = tam * 0.045;
 
   const precision =
     dibujo.reduce((suma, p) => suma + acierto(distanciaAlContorno(p, contorno), tolerancia), 0) /
@@ -144,9 +144,9 @@ export type NivelBorrachera = { titulo: string; mensaje: string };
 
 /** Qué se le dice a quien ha sacado ese porcentaje. */
 export function nivelDeBorrachera(porcentaje: number): NivelBorrachera {
-  if (porcentaje >= 90) return { titulo: 'Sobrio', mensaje: 'Pulso de cirujano. Aquí no ha bebido nadie.' };
-  if (porcentaje >= 75) return { titulo: 'Achispado', mensaje: 'Un puntito alegre, pero tirando a bien.' };
-  if (porcentaje >= 55) return { titulo: 'Borracho', mensaje: 'La figura se parece... con buena voluntad.' };
-  if (porcentaje >= 35) return { titulo: 'Muy borracho', mensaje: 'Eso no era ninguna figura. Ve despacio.' };
+  if (porcentaje >= 85) return { titulo: 'Sobrio', mensaje: 'Pulso de cirujano. Aquí no ha bebido nadie.' };
+  if (porcentaje >= 70) return { titulo: 'Achispado', mensaje: 'Un puntito alegre, pero tirando a bien.' };
+  if (porcentaje >= 50) return { titulo: 'Borracho', mensaje: 'La figura se parece... con buena voluntad.' };
+  if (porcentaje >= 30) return { titulo: 'Muy borracho', mensaje: 'Eso no era ninguna figura. Ve despacio.' };
   return { titulo: 'Cogorza total', mensaje: 'Hoy no conduces. Ni dibujas.' };
 }
