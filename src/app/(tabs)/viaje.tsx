@@ -270,7 +270,7 @@ export default function PantallaViaje() {
       style={estilos.pantalla}
       contentContainerStyle={[
         estilos.contenido,
-        { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 48 },
+        { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 },
       ]}
       refreshControl={
         <RefreshControl refreshing={refrescando} onRefresh={alRefrescar} tintColor={tema.acento} />

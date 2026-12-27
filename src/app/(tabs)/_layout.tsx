@@ -1,5 +1,6 @@
 import { Redirect, Tabs } from 'expo-router';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/lib/auth';
 import { IconoDe, ICONOS } from '@/lib/iconos';
@@ -16,6 +17,11 @@ import { tema } from '@/lib/tema';
  */
 export default function LayoutPestanas() {
   const { session, cargando } = useAuth();
+  const insets = useSafeAreaInsets();
+  // La barra por defecto suma el margen de seguridad de abajo entero (34 px en
+  // un iPhone con indicador de inicio), y queda altísima. Con menos de la mitad
+  // sigue sin pisar el indicador y gana altura útil.
+  const abajo = Math.round(insets.bottom * 0.4);
 
   if (cargando) {
     return (
@@ -40,6 +46,9 @@ export default function LayoutPestanas() {
           backgroundColor: tema.fondoElevado,
           borderTopColor: tema.borde,
           borderTopWidth: 1,
+          height: 54 + abajo,
+          paddingTop: 4,
+          paddingBottom: 4 + abajo,
         },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
       }}>
