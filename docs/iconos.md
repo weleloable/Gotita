@@ -29,6 +29,9 @@ deprisa con IA".
   sí: así se puede guardar como dato plano en `categorias.ts` o en el
   resultado de `textosDeConfirmacion`, y decidir cómo se pinta sólo al
   llegar a `<IconoDe spec={...} />`.
+- **Única excepción: la Pota usa el emoji 🤮** (`{ fuente: 'emoji', texto }`),
+  pedido expresamente: no hay un icono de línea de una cara vomitando. Un
+  test (`iconos.test.ts`) vigila que sea el único emoji del catálogo.
 - La gota (`ICONOS.gota`) es la MISMA silueta que el icono de la app —
   mismo path SVG, generado con la misma geometría de
   `scripts/generar-iconos.py` (envolvente circulo+ápice), no una imitación

@@ -7,7 +7,7 @@
 import Feather from '@expo/vector-icons/Feather';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type { ComponentProps } from 'react';
-import type { ColorValue } from 'react-native';
+import { Text, type ColorValue } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 /**
@@ -33,7 +33,11 @@ import Svg, { Path } from 'react-native-svg';
 export type IconoSpec =
   | { fuente: 'gota' }
   | { fuente: 'feather'; nombre: ComponentProps<typeof Feather>['name'] }
-  | { fuente: 'mci'; nombre: ComponentProps<typeof MaterialCommunityIcons>['name'] };
+  | { fuente: 'mci'; nombre: ComponentProps<typeof MaterialCommunityIcons>['name'] }
+  // Excepción a "iconos, no emoji", sólo donde no hay un icono de línea que sirva
+  // y se ha pedido el emoji expresamente (la Pota: 🤮). No admite `color`: el
+  // emoji lleva los suyos.
+  | { fuente: 'emoji'; texto: string };
 
 /**
  * Contorno exacto de la gota, generado a partir de la misma geometría que
@@ -89,6 +93,14 @@ export function IconoDe({
     case 'mci':
       return (
         <MaterialCommunityIcons name={spec.nombre} size={size} color={color} testID={testID} />
+      );
+    case 'emoji':
+      return (
+        <Text
+          testID={testID}
+          style={{ fontSize: size * 0.9, lineHeight: size * 1.15, textAlign: 'center' }}>
+          {spec.texto}
+        </Text>
       );
   }
 }
