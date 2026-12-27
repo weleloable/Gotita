@@ -330,7 +330,7 @@ export default function PantallaViaje() {
       );
     }
     return (
-      <View key={clave} style={estilos.tarjeta}>
+      <View key={clave} style={[estilos.tarjeta, estilos.tarjetaAncha]}>
         <View style={estilos.tarjetaIcono}>
           <IconoDe spec={icono} size={22} color={tema.acento} />
         </View>
@@ -662,6 +662,9 @@ const estilos = StyleSheet.create({
   },
   filaTarjetas: { flexDirection: 'row', gap: 8 },
   botones: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  // Dentro de `filaTarjetas` (flexDirection: row) una tarjeta sin flex se encoge
+  // a su contenido; con flex: 1 rellena todo el ancho, como antes de la v1.0.13.
+  tarjetaAncha: { flex: 1 },
   tarjetaCompacta: { flex: 1, flexDirection: 'column', alignItems: 'stretch', gap: 2 },
   compactaCabecera: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   compactaPie: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

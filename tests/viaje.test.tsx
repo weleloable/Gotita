@@ -6,6 +6,7 @@
  * perfecto y el − cableado directamente a la resta.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { SafeAreaProvider, type Metrics } from 'react-native-safe-area-context';
 
 import { MS_DE_ARMADO } from '@/componentes/DialogoConfirmar';
@@ -704,5 +705,28 @@ describe('Pota, dentro de Gotitas', () => {
     expect(screen.getByLabelText('Columna Pota')).toBeTruthy();
     // Rodri: 0 + 0 + 4 de pota = 4 en total. Dudu: 3 + 1 + 0 = 4.
     expect(screen.getAllByText('4').length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('tarjetas de contador', () => {
+  it('las de ancho completo se estiran (flex: 1), no se encogen a su contenido', async () => {
+    mockCargarMisViajes.mockResolvedValue([
+      { ...viajeBase, categorias: ['Gotitas', 'Bebidas'] },
+    ]);
+    await renderPantalla();
+
+    // Sube del botón + hasta la tarjeta (el View con estilo de tarjeta).
+    function tarjetaDe(etiqueta: string) {
+      let nodo = screen.getByLabelText(etiqueta).parent;
+      while (nodo && !StyleSheet.flatten(nodo.props.style)?.borderRadius) nodo = nodo.parent;
+      return StyleSheet.flatten(nodo?.props.style);
+    }
+
+    // Bebidas y la Pota ocupan su fila entera...
+    expect(tarjetaDe('Sumar uno a Cerveza').flex).toBe(1);
+    expect(tarjetaDe('Sumar uno a Pota').flex).toBe(1);
+    // ...y Cacas y Gotitas, que comparten fila, se reparten el ancho a medias.
+    expect(tarjetaDe('Sumar uno a Cacas').flex).toBe(1);
+    expect(tarjetaDe('Sumar uno a Gotitas').flex).toBe(1);
   });
 });
