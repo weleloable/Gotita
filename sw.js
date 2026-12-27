@@ -26,8 +26,8 @@
 
 // Estas dos líneas las reescribe el build, buscándolas por su texto exacto.
 // Si no las encuentra, el build falla en vez de publicar un sw a medias.
-const VERSION = "ec249f03d1ec";
-const DEL_ARRANQUE = ["./","./manifest.json","./iconos/icono-192.png","./iconos/icono-512.png","./_expo/static/js/web/entry-ec249f03d1ec25db7186c99597f5e3a4.js"];
+const VERSION = "f29fa4e5d842";
+const DEL_ARRANQUE = ["./","./manifest.json","./iconos/icono-192.png","./iconos/icono-512.png","./_expo/static/js/web/entry-f29fa4e5d842801e76e07c891f48a8b2.js"];
 
 const CACHE = `gotita-${VERSION}`;
 
