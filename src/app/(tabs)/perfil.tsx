@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { elegirDeGaleria, hacerFoto, subirAvatar } from '@/lib/avatar';
 import { useAuth } from '@/lib/auth';
 import { IconoDe, ICONOS } from '@/lib/iconos';
+import { describirMedidas, leerMedidas } from '@/lib/pantalla';
 import { radio, tema } from '@/lib/tema';
 import { actualizarAvatarEnMisViajes, actualizarNombreEnMisViajes } from '@/lib/viajes';
 import { useViajes } from '@/lib/viajesContext';
@@ -34,6 +35,12 @@ export default function Perfil() {
   const insets = useSafeAreaInsets();
 
   const [nombre, setNombre] = useState(nombreUsuario);
+  // Medidas de pantalla, sólo en web: diagnóstico del alto en iPhone.
+  const [medidas, setMedidas] = useState<string | null>(null);
+  useEffect(() => {
+    const leer = leerMedidas(insets.top, insets.bottom);
+    setMedidas(leer ? describirMedidas(leer) : null);
+  }, [insets.top, insets.bottom]);
   const [guardando, setGuardando] = useState(false);
   const [mensaje, setMensaje] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
   const [subiendoFoto, setSubiendoFoto] = useState(false);
@@ -215,6 +222,7 @@ export default function Perfil() {
         </Pressable>
 
         <Text style={estilos.version}>Gotita v{VERSION_APP}</Text>
+        {medidas ? <Text style={estilos.medidas}>{medidas}</Text> : null}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -315,6 +323,7 @@ const estilos = StyleSheet.create({
   },
   botonSalirTexto: { color: tema.peligro, fontSize: 16, fontWeight: '800' },
 
+  medidas: { color: tema.textoTenue, fontSize: 10, textAlign: 'center', marginTop: 4, opacity: 0.7 },
   version: {
     color: tema.textoTenue,
     fontSize: 12,

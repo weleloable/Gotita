@@ -12,6 +12,7 @@
  */
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { runInNewContext } from 'node:vm';
 
 const raiz = join(__dirname, '..');
 const publico = join(raiz, 'public');
@@ -142,6 +143,68 @@ describe('inyección en el HTML del build', () => {
     expect(resultado).toContain('<html lang="es">');
     expect(resultado).toContain('viewport-fit=cover');
     expect(resultado).not.toContain('<html lang="en">');
+  });
+
+  it('arregla el alto de #root sólo en iPhone con la app instalada', () => {
+    expect(resultado).toContain("/iPhone|iPod/.test(navigator.userAgent)");
+    expect(resultado).toContain('navigator.standalone');
+    expect(resultado).toContain("raiz.style.height =");
+    // Sin esa guarda saldría en iPad, Android y escritorio, donde no hace falta.
+    expect(resultado).toContain('if (!esIPhone || !navigator.standalone) return;');
+  });
+
+  describe('el script que ajusta el alto, ejecutado de verdad', () => {
+    const codigo = [...resultado.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+      .map((m) => m[1])
+      .find((c) => c.includes('esIPhone')) as string;
+
+    function ejecutar(opciones: {
+      ua: string;
+      instalada: boolean;
+      ancho?: number;
+      alto?: number;
+      retrato?: boolean;
+    }) {
+      const raiz = { style: { height: '' } };
+      const entorno = {
+        navigator: { userAgent: opciones.ua, standalone: opciones.instalada },
+        screen: { width: opciones.ancho ?? 393, height: opciones.alto ?? 852 },
+        document: {
+          getElementById: () => raiz,
+          addEventListener: () => undefined,
+        },
+        window: {
+          addEventListener: () => undefined,
+          matchMedia: () => ({ matches: opciones.retrato ?? true }),
+        },
+        setTimeout,
+      };
+      runInNewContext(codigo, { ...entorno, window: entorno.window });
+      return raiz.style.height;
+    }
+
+    const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15';
+
+    it('iPhone instalado en vertical: #root mide el alto de la pantalla', () => {
+      expect(ejecutar({ ua: IPHONE, instalada: true })).toBe('852px');
+    });
+
+    it('iPhone instalado en horizontal: usa el lado corto', () => {
+      expect(ejecutar({ ua: IPHONE, instalada: true, retrato: false })).toBe('393px');
+    });
+
+    it('iPhone en Safari (sin instalar): no toca nada', () => {
+      expect(ejecutar({ ua: IPHONE, instalada: false })).toBe('');
+    });
+
+    it('Android o escritorio: no toca nada', () => {
+      expect(ejecutar({ ua: 'Mozilla/5.0 (Linux; Android 15; Pixel) Chrome/130', instalada: false })).toBe('');
+      expect(ejecutar({ ua: 'Mozilla/5.0 (Windows NT 10.0) Chrome/130', instalada: false })).toBe('');
+    });
+
+    it('iPad instalado: no toca nada (no es iPhone)', () => {
+      expect(ejecutar({ ua: 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)', instalada: true })).toBe('');
+    });
   });
 
   it('funciona igual servido desde la raíz', () => {
