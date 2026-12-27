@@ -17,6 +17,13 @@ export type EventoInfo = {
 export type CategoriaInfo = {
   icono: IconoSpec;
   eventos: Record<string, EventoInfo>;
+  /**
+   * Cómo se colocan los contadores en pantalla: una fila por lista, y los de
+   * una misma fila se pintan compactos, lado a lado. Sin esto, cada evento va
+   * en su propia fila, a todo el ancho. Así Gotitas cabe en menos altura al
+   * crecer (v1.0.13: se añade la Pota) sin que la pantalla haga scroll.
+   */
+  filas?: string[][];
 };
 
 export const CATEGORIAS: Record<string, CategoriaInfo> = {
@@ -30,7 +37,9 @@ export const CATEGORIAS: Record<string, CategoriaInfo> = {
       // JSON `usuarios` de Supabase — renombrar la clave exigiría migrar
       // datos, renombrar sólo lo que se enseña no.
       pises: { nombre: 'Gotitas', icono: ICONOS.gota },
+      potas: { nombre: 'Pota', icono: { fuente: 'mci', nombre: 'emoticon-sick-outline' } },
     },
+    filas: [['cacas', 'pises'], ['potas']],
   },
   Bebidas: {
     icono: { fuente: 'mci', nombre: 'beer' },

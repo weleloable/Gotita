@@ -19,7 +19,7 @@ import { CATEGORIAS } from '@/lib/categorias';
 import { useAuth } from '@/lib/auth';
 import { compartirCodigo, copiarCodigo, copiarTexto } from '@/lib/compartir';
 import { sePuedeRestar, textosDeConfirmacion } from '@/lib/confirmacion';
-import { IconoDe, ICONOS } from '@/lib/iconos';
+import { IconoDe, ICONOS, type IconoSpec } from '@/lib/iconos';
 import { formatearFecha, promptNarrativaIA, textoClasificacion } from '@/lib/reporte';
 import { radio, tema } from '@/lib/tema';
 import { ConflictoDeConcurrencia, finalizarViaje, modificarEvento } from '@/lib/viajes';
@@ -268,6 +268,80 @@ export default function PantallaViaje() {
   }
 
   const misEventos = viaje?.usuarios?.[userId]?.eventos ?? {};
+
+  /**
+   * Un contador (icono, nombre, cuenta, − y +). `compacta` es para cuando
+   * comparte fila con otro: nombre arriba y botones abajo, en vez de todo en
+   * una línea, para que quepan dos en el ancho de la pantalla.
+   */
+  function tarjetaContador(
+    nombreCategoria: string,
+    clave: string,
+    nombre: string,
+    icono: IconoSpec,
+    compacta: boolean
+  ) {
+    if (!viaje) return null;
+    const cuenta = misEventos[clave] ?? 0;
+    const botones = viaje.activo ? (
+      <View style={estilos.botones}>
+        <Pressable
+          onPress={() => alPedirResta(clave, cuenta)}
+          disabled={cuenta === 0}
+          accessibilityRole="button"
+          accessibilityLabel={`Quitar uno de ${nombre}`}
+          style={({ pressed }) => [
+            estilos.botonMenos,
+            cuenta === 0 && estilos.botonDeshabilitado,
+            pressed && estilos.pulsado,
+          ]}
+          hitSlop={6}>
+          <Text style={estilos.botonMenosTexto}>−</Text>
+        </Pressable>
+        <Pressable
+          onPress={() =>
+            nombreCategoria === 'Bebidas' ? setPorBeber({ clave, nombre }) : alPulsar(clave, 1)
+          }
+          accessibilityRole="button"
+          accessibilityLabel={`Sumar uno a ${nombre}`}
+          style={({ pressed }) => [estilos.botonMas, pressed && estilos.pulsado]}>
+          <Text style={estilos.botonMasTexto}>+</Text>
+        </Pressable>
+      </View>
+    ) : null;
+    // Viaje finalizado: sólo lectura para todos, admin incluido. La
+    // clasificación se queda fija; no hay "sólo el admin puede seguir
+    // sumando", nadie suma.
+
+    if (compacta) {
+      return (
+        <View key={clave} style={[estilos.tarjeta, estilos.tarjetaCompacta]}>
+          <View style={estilos.compactaCabecera}>
+            <IconoDe spec={icono} size={18} color={tema.acento} />
+            <Text style={estilos.tarjetaNombre} numberOfLines={1}>
+              {nombre}
+            </Text>
+          </View>
+          <View style={estilos.compactaPie}>
+            <Text style={estilos.tarjetaCuenta}>{cuenta}</Text>
+            {botones}
+          </View>
+        </View>
+      );
+    }
+    return (
+      <View key={clave} style={estilos.tarjeta}>
+        <View style={estilos.tarjetaIcono}>
+          <IconoDe spec={icono} size={22} color={tema.acento} />
+        </View>
+        <View style={estilos.tarjetaTextos}>
+          <Text style={estilos.tarjetaNombre}>{nombre}</Text>
+          <Text style={estilos.tarjetaCuenta}>{cuenta}</Text>
+        </View>
+        {botones}
+      </View>
+    );
+  }
   return (
     <ScrollView
       ref={scroll}
@@ -398,51 +472,23 @@ export default function PantallaViaje() {
                   <IconoDe spec={categoria.icono} size={18} color={tema.texto} />
                   <Text style={estilos.tituloSeccion}>{nombreCategoria}</Text>
                 </View>
-                {Object.entries(categoria.eventos).map(([clave, evento]) => {
-                  const cuenta = misEventos[clave] ?? 0;
-                  return (
-                    <View key={clave} style={estilos.tarjeta}>
-                      <View style={estilos.tarjetaIcono}>
-                        <IconoDe spec={evento.icono} size={22} color={tema.acento} />
-                      </View>
-                      <View style={estilos.tarjetaTextos}>
-                        <Text style={estilos.tarjetaNombre}>{evento.nombre}</Text>
-                        <Text style={estilos.tarjetaCuenta}>{cuenta}</Text>
-                      </View>
-                      {/* Viaje finalizado: sólo lectura para todos, admin
-                          incluido. La clasificación se queda fija; no hay
-                          "sólo el admin puede seguir sumando", nadie suma. */}
-                      {viaje.activo ? (
-                        <>
-                          <Pressable
-                            onPress={() => alPedirResta(clave, cuenta)}
-                            disabled={cuenta === 0}
-                            accessibilityRole="button"
-                            accessibilityLabel={`Quitar uno de ${evento.nombre}`}
-                            style={({ pressed }) => [
-                              estilos.botonMenos,
-                              cuenta === 0 && estilos.botonDeshabilitado,
-                              pressed && estilos.pulsado,
-                            ]}
-                            hitSlop={6}>
-                            <Text style={estilos.botonMenosTexto}>−</Text>
-                          </Pressable>
-                          <Pressable
-                            onPress={() =>
-                              nombreCategoria === 'Bebidas'
-                                ? setPorBeber({ clave, nombre: evento.nombre })
-                                : alPulsar(clave, 1)
-                            }
-                            accessibilityRole="button"
-                            accessibilityLabel={`Sumar uno a ${evento.nombre}`}
-                            style={({ pressed }) => [estilos.botonMas, pressed && estilos.pulsado]}>
-                            <Text style={estilos.botonMasTexto}>+</Text>
-                          </Pressable>
-                        </>
-                      ) : null}
+                {(categoria.filas ?? Object.keys(categoria.eventos).map((k) => [k])).map(
+                  (fila) => (
+                    <View key={fila.join('+')} style={estilos.filaTarjetas}>
+                      {fila.map((clave) => {
+                        const evento = categoria.eventos[clave];
+                        if (!evento) return null;
+                        return tarjetaContador(
+                          nombreCategoria,
+                          clave,
+                          evento.nombre,
+                          evento.icono,
+                          fila.length > 1
+                        );
+                      })}
                     </View>
-                  );
-                })}
+                  )
+                )}
               </View>
             );
           })}
@@ -614,6 +660,11 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  filaTarjetas: { flexDirection: 'row', gap: 8 },
+  botones: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  tarjetaCompacta: { flex: 1, flexDirection: 'column', alignItems: 'stretch', gap: 2 },
+  compactaCabecera: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  compactaPie: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   tarjetaTextos: { flex: 1 },
   tarjetaNombre: { color: tema.textoTenue, fontSize: 14, fontWeight: '600' },
   tarjetaCuenta: { color: tema.texto, fontSize: 26, fontWeight: '800', lineHeight: 30 },

@@ -654,3 +654,55 @@ describe('bebidas: test del borracho antes de sumar', () => {
     expect(mockModificarEvento).toHaveBeenCalledWith(1, USUARIO, 'cacas', 1);
   });
 });
+
+describe('Pota, dentro de Gotitas', () => {
+  // Un viaje de antes de que existiera la Pota: no tiene la clave `potas`.
+  const VIAJE_SIN_POTAS = [
+    {
+      ...viajeBase,
+      categorias: ['Gotitas'],
+      usuarios: {
+        [USUARIO]: { nombre: 'Dudu', eventos: { cacas: 3, pises: 1 } },
+        OTRO: { nombre: 'Rodri', eventos: { cacas: 0, pises: 0, potas: 4 } },
+      },
+    },
+  ];
+
+  it('sale su contador, a 0 en los viajes que no la tenían', async () => {
+    mockCargarMisViajes.mockResolvedValue(VIAJE_SIN_POTAS);
+    await renderPantalla();
+
+    expect(screen.getByLabelText('Sumar uno a Pota')).toBeTruthy();
+    expect(screen.getByLabelText('Quitar uno de Pota').props.accessibilityState?.disabled).toBe(true);
+  });
+
+  it('suma de un toque, sin dibujo (no es bebida)', async () => {
+    mockCargarMisViajes.mockResolvedValue(VIAJE_SIN_POTAS);
+    await renderPantalla();
+
+    await pulsar(screen.getByLabelText('Sumar uno a Pota'));
+
+    expect(screen.queryByTestId('lienzo-borrachera')).toBeNull();
+    expect(mockModificarEvento).toHaveBeenCalledWith(1, USUARIO, 'potas', 1);
+  });
+
+  it('cacas, gotitas y pota siguen teniendo cada uno sus botones', async () => {
+    mockCargarMisViajes.mockResolvedValue(VIAJE_SIN_POTAS);
+    await renderPantalla();
+
+    for (const nombre of ['Cacas', 'Gotitas', 'Pota']) {
+      expect(screen.getByLabelText(`Sumar uno a ${nombre}`)).toBeTruthy();
+      expect(screen.getByLabelText(`Quitar uno de ${nombre}`)).toBeTruthy();
+    }
+  });
+
+  it('en la clasificación tiene su columna y cuenta en el total', async () => {
+    mockCargarMisViajes.mockResolvedValue(VIAJE_SIN_POTAS);
+    await renderPantalla();
+    await pulsar(screen.getByLabelText('Pestaña Clasificación'));
+
+    expect(screen.getByLabelText('Columna Pota')).toBeTruthy();
+    // Rodri: 0 + 0 + 4 de pota = 4 en total. Dudu: 3 + 1 + 0 = 4.
+    expect(screen.getAllByText('4').length).toBeGreaterThanOrEqual(3);
+  });
+});

@@ -66,6 +66,10 @@ cuenta.
 - "Mi Viaje" tiene dos pestañas arriba: Gotita (contadores + Finalizar) y
   Clasificación (tablas + Compartir el resultado), v1.0.8. Las tarjetas de los
   contadores son compactas a propósito para que las seis quepan sin scroll.
+- Gotitas tiene tres eventos (v1.0.13): Cacas, Gotitas (clave `pises`) y Pota
+  (clave `potas`). Para no pasar de pantalla, `CATEGORIAS.Gotitas.filas` pone
+  Cacas y Gotitas lado a lado (tarjetas compactas) y la Pota debajo, a todo el
+  ancho. Los viajes anteriores no tienen la clave `potas`: se lee como 0.
 - Test del borracho (v1.0.11, pedido explícito): el + de una BEBIDA (categoría
   `Bebidas`) abre `DialogoBorrachera`: hay que dibujar con el dedo un
   triángulo, cuadrado o círculo al azar. Al soltar enseña el % de acierto
