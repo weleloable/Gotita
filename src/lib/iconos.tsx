@@ -99,6 +99,7 @@ export function IconoDe({
 export const ICONOS = {
   gota: { fuente: 'gota' } as IconoSpec,
   trofeo: { fuente: 'mci', nombre: 'trophy-outline' } as IconoSpec,
+  suma: { fuente: 'mci', nombre: 'sigma' } as IconoSpec,
   maleta: { fuente: 'mci', nombre: 'bag-suitcase-outline' } as IconoSpec,
   avion: { fuente: 'feather', nombre: 'send' } as IconoSpec,
   persona: { fuente: 'feather', nombre: 'user' } as IconoSpec,

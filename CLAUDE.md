@@ -63,15 +63,15 @@ cuenta.
   que dos personas a la vez no se sobrescriban.
 - Los códigos de viaje se comprueban contra la tabla antes de asignarse.
 - Interfaz en castellano, incluidos los nombres de variables y funciones.
-- La clasificación es una subclasificación por CADA EVENTO (Cacas, Gotitas,
-  Cerveza, Copa de vino, Vermouth, Copazo), agrupadas bajo su categoría
-  (Gotitas, Bebidas), no un total por categoría (mezclaría cacas con pises) ni
-  un total único (mezclaría cacas con cervezas). Desplegable en sus tres
-  niveles (sección entera / categoría / evento), cerrado por defecto en los
-  tres: pedido explícito para que un primer vistazo a "Mi Viaje" no enseñe ya
-  resultados de nadie. `src/componentes/Desplegable.tsx` es la cabecera
-  pulsable reusada en los tres niveles (estado no controlado, lo lleva
-  `viaje.tsx` en tres `Record<string, boolean>`).
+- La clasificación son dos tablas (Gotitas y Bebidas), siempre visibles, sin
+  desplegables (v1.0.7; antes iba en tres niveles cerrados por defecto, y se
+  cambió a petición). Una fila por persona, una columna por EVENTO con su
+  icono en la cabecera (Cacas, Gotitas / Cerveza, Copa de vino, Vermouth,
+  Copazo) y una última columna con el total de la fila, que suma sólo los
+  eventos de su propia tabla (nunca mezcla cacas con cervezas). Filas de
+  mayor a menor total, desempate por nombre. La lógica está en
+  `src/lib/clasificacion.ts` y el dibujo en
+  `src/componentes/TablaClasificacion.tsx`.
 - El evento `pises` se ENSEÑA como "Gotitas" (mismo nombre que su categoría,
   pedido explícito, no un descuido) pero su CLAVE interna sigue siendo
   `pises` — ya está guardada así en el JSON `usuarios` de Supabase, renombrar

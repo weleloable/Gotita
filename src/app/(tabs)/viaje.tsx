@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -14,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AvisoInstalar } from '@/componentes/AvisoInstalar';
 import { DialogoConfirmar } from '@/componentes/DialogoConfirmar';
-import { Desplegable } from '@/componentes/Desplegable';
+import { TablaClasificacion } from '@/componentes/TablaClasificacion';
 import { CATEGORIAS } from '@/lib/categorias';
 import { useAuth } from '@/lib/auth';
 import { compartirCodigo, copiarCodigo, copiarTexto } from '@/lib/compartir';
@@ -49,24 +48,6 @@ export default function PantallaViaje() {
   // Aviso corto tras copiar la clasificación o el prompt de IA.
   const [avisoReporte, setAvisoReporte] = useState<string | null>(null);
   const avisoReporteTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Clasificación cerrada por defecto en sus tres niveles (la sección
-  // entera, cada categoría, cada evento dentro de ella): que un primer
-  // vistazo a "Mi Viaje" no enseñe ya los resultados de nadie, pedido
-  // explícito. `categoriasAbiertas`/`eventosAbiertos` son mapas, no un único
-  // "cuál está abierto": varias categorías (o varios eventos) pueden estar
-  // desplegados a la vez.
-  const [clasificacionAbierta, setClasificacionAbierta] = useState(false);
-  const [categoriasAbiertas, setCategoriasAbiertas] = useState<Record<string, boolean>>({});
-  const [eventosAbiertos, setEventosAbiertos] = useState<Record<string, boolean>>({});
-
-  function alternarCategoria(nombreCategoria: string) {
-    setCategoriasAbiertas((previas) => ({ ...previas, [nombreCategoria]: !previas[nombreCategoria] }));
-  }
-
-  function alternarEvento(claveGlobal: string) {
-    setEventosAbiertos((previos) => ({ ...previos, [claveGlobal]: !previos[claveGlobal] }));
-  }
 
   // Las escrituras van en fila india: si pulsas 💩 cinco veces seguidas, cada
   // guardado espera al anterior en vez de leer todos la misma cuenta vieja.
@@ -278,30 +259,6 @@ export default function PantallaViaje() {
   }
 
   const misEventos = viaje?.usuarios?.[userId]?.eventos ?? {};
-  // Una clasificación por CADA EVENTO (Cacas, Pises, Cerveza...), agrupadas
-  // bajo su categoría (Gotitas, Bebidas...), no un total único que mezcla
-  // cacas con cervezas ni uno por categoría que mezcla cacas con pises.
-  const clasificacionPorCategoria = viaje
-    ? (viaje.categorias ?? [])
-        .map((nombreCategoria) => {
-          const categoria = CATEGORIAS[nombreCategoria];
-          if (!categoria) return null;
-          const eventos = Object.entries(categoria.eventos).map(([claveEvento, infoEvento]) => {
-            const filas = Object.entries(viaje.usuarios ?? {})
-              .map(([clave, usuario]) => ({
-                clave,
-                nombre: usuario.nombre,
-                avatarUrl: usuario.avatarUrl ?? null,
-                total: usuario.eventos?.[claveEvento] ?? 0,
-              }))
-              .sort((a, b) => b.total - a.total);
-            return { claveEvento, nombreEvento: infoEvento.nombre, iconoEvento: infoEvento.icono, filas };
-          });
-          return { nombreCategoria, icono: categoria.icono, eventos };
-        })
-        .filter((entrada): entrada is NonNullable<typeof entrada> => entrada !== null)
-    : [];
-
   return (
     <ScrollView
       ref={scroll}
@@ -408,80 +365,23 @@ export default function PantallaViaje() {
           })}
 
           <View style={estilos.seccion}>
-            <Desplegable
-              abierto={clasificacionAbierta}
-              onToggle={() => setClasificacionAbierta((v) => !v)}
-              titulo="Clasificación"
-              icono={ICONOS.trofeo}
-              estiloCabecera={estilos.tituloSeccionFila}
-              estiloTitulo={estilos.tituloSeccion}>
-              <View style={estilos.contenidoDesplegable}>
-                {clasificacionPorCategoria.map(({ nombreCategoria, icono, eventos }) => (
-                  <Desplegable
-                    key={nombreCategoria}
-                    abierto={!!categoriasAbiertas[nombreCategoria]}
-                    onToggle={() => alternarCategoria(nombreCategoria)}
-                    titulo={nombreCategoria}
-                    etiquetaAccesible={`clasificación de ${nombreCategoria}`}
-                    icono={icono}
-                    estiloCabecera={estilos.cabeceraCategoria}
-                    estiloTitulo={estilos.tituloCategoria}>
-                    <View style={estilos.contenidoDesplegable}>
-                      {eventos.map(({ claveEvento, nombreEvento, iconoEvento, filas }) => {
-                        const claveGlobal = `${nombreCategoria}:${claveEvento}`;
-                        return (
-                          <Desplegable
-                            key={claveEvento}
-                            abierto={!!eventosAbiertos[claveGlobal]}
-                            onToggle={() => alternarEvento(claveGlobal)}
-                            titulo={nombreEvento}
-                            // "en {categoría}", no sólo el nombre del evento:
-                            // el evento "pises" se llama igual que su
-                            // categoría ("Gotitas"), y sin este sufijo la
-                            // cabecera del evento y la de su propia categoría
-                            // compartirían el mismo accessibilityLabel en
-                            // cuanto las dos estuvieran abiertas a la vez.
-                            etiquetaAccesible={`clasificación de ${nombreEvento} en ${nombreCategoria}`}
-                            icono={iconoEvento}
-                            estiloCabecera={estilos.cabeceraEvento}
-                            estiloTitulo={estilos.tituloEvento}>
-                            <View style={estilos.subseccion}>
-                              {filas.map((fila, indice) => (
-                                <View key={fila.clave} style={estilos.filaRanking}>
-                                  <Text style={estilos.puesto}>{indice + 1}</Text>
-                                  <View style={estilos.avatarMini}>
-                                    {fila.avatarUrl ? (
-                                      <Image
-                                        source={{ uri: fila.avatarUrl }}
-                                        style={estilos.avatarMiniFoto}
-                                        contentFit="cover"
-                                      />
-                                    ) : (
-                                      <Text style={estilos.avatarMiniTexto}>
-                                        {(fila.nombre.trim()[0] || '?').toUpperCase()}
-                                      </Text>
-                                    )}
-                                  </View>
-                                  <Text
-                                    style={[
-                                      estilos.nombreRanking,
-                                      fila.clave === userId && estilos.nombreRankingYo,
-                                    ]}
-                                    numberOfLines={1}>
-                                    {fila.nombre}
-                                  </Text>
-                                  <Text style={estilos.totalRanking}>{fila.total}</Text>
-                                </View>
-                              ))}
-                            </View>
-                          </Desplegable>
-                        );
-                      })}
-                    </View>
-                  </Desplegable>
-                ))}
-              </View>
-            </Desplegable>
+            <View style={estilos.tituloSeccionFila}>
+              <IconoDe spec={ICONOS.trofeo} size={18} color={tema.texto} />
+              <Text style={estilos.tituloSeccion}>Clasificación</Text>
+            </View>
+            {(viaje.categorias ?? []).map((nombreCategoria) => {
+              const categoria = CATEGORIAS[nombreCategoria];
+              if (!categoria) return null;
+              return (
+                <TablaClasificacion
+                  key={nombreCategoria}
+                  nombreCategoria={nombreCategoria}
+                  categoria={categoria}
+                  usuarios={viaje.usuarios ?? {}}
+                  userId={userId}
+                />
+              );
+            })}
           </View>
 
           {viaje.activo && viaje.admin === userId ? (
@@ -659,58 +559,6 @@ const estilos = StyleSheet.create({
   },
   botonMasTexto: { color: '#04121C', fontSize: 32, fontWeight: '800', lineHeight: 36 },
   pulsado: { opacity: 0.7, transform: [{ scale: 0.94 }] },
-
-  // Los tres niveles del desplegable de Clasificación: la sección entera
-  // (tituloSeccionFila/tituloSeccion, ya definidos arriba, reusados como
-  // cabecera pulsable), cada categoría, y cada evento dentro de ella. Cada
-  // nivel indenta un poco más, para que se note que uno vive dentro del
-  // otro sin necesitar una línea de separación.
-  contenidoDesplegable: { marginTop: 4 },
-  cabeceraCategoria: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingVertical: 10,
-    paddingLeft: 8,
-  },
-  tituloCategoria: { color: tema.texto, fontSize: 16, fontWeight: '700' },
-  cabeceraEvento: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 8,
-    paddingLeft: 22,
-  },
-  tituloEvento: { color: tema.textoTenue, fontSize: 14, fontWeight: '600' },
-  subseccion: { marginBottom: 4, paddingLeft: 8 },
-
-  filaRanking: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    backgroundColor: tema.fondoElevado,
-    borderRadius: radio.md,
-    marginBottom: 8,
-  },
-  puesto: { color: tema.textoTenue, fontSize: 15, fontWeight: '800', width: 18 },
-  avatarMini: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: tema.tarjeta,
-    borderWidth: 1,
-    borderColor: tema.borde,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  avatarMiniFoto: { width: '100%', height: '100%' },
-  avatarMiniTexto: { color: tema.acento, fontSize: 12, fontWeight: '800' },
-  nombreRanking: { color: tema.texto, fontSize: 16, flex: 1 },
-  nombreRankingYo: { fontWeight: '800', color: tema.acento },
-  totalRanking: { color: tema.texto, fontSize: 18, fontWeight: '800' },
 
   vacio: { alignItems: 'center', paddingTop: 70, paddingHorizontal: 12 },
   vacioTitulo: {

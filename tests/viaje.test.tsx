@@ -401,8 +401,9 @@ describe('finalizar viaje', () => {
     expect(screen.queryByLabelText('Quitar uno de Cacas')).toBeNull();
     expect(screen.queryByLabelText('Finalizar viaje')).toBeNull();
     expect(screen.getByText(/Viaje finalizado el 14 de septiembre de 2026/)).toBeTruthy();
-    // Los contadores propios se siguen viendo, sólo que ya no se tocan.
-    expect(screen.getByText('3')).toBeTruthy();
+    // Los contadores propios se siguen viendo, sólo que ya no se tocan. El 3
+    // sale también en la tabla de clasificación, así que hay varios.
+    expect(screen.getAllByText('3').length).toBeGreaterThan(0);
   });
 
   it('si finalizar falla, lo dice y el viaje sigue abierto', async () => {
@@ -452,7 +453,7 @@ describe('finalizar viaje', () => {
   });
 });
 
-describe('clasificación por categoría, con subclasificación por evento', () => {
+describe('clasificación en tablas, una por categoría', () => {
   function viajeConDosUsuarios(usuarios: Record<string, unknown>) {
     return [{ ...viajeBase, categorias: ['Gotitas', 'Bebidas'], usuarios }];
   }
@@ -468,70 +469,49 @@ describe('clasificación por categoría, con subclasificación por evento', () =
     },
   };
 
-  it('la clasificación entera está cerrada de entrada, en sus tres niveles', async () => {
+  it('se ve de entrada, sin desplegar nada, con una tabla por categoría', async () => {
     mockCargarMisViajes.mockResolvedValue(viajeConDosUsuarios(VIAJE_DOS_USUARIOS));
     await renderPantalla();
 
-    // El encabezado existe (cerrado)...
-    expect(
-      screen.getByLabelText('Abrir Clasificación').props.accessibilityState.expanded
-    ).toBe(false);
-    // ...pero nada de lo que hay dentro se ve: ni las categorías, ni los
-    // eventos, ni un número que sólo puede venir de una fila de
-    // clasificación ("9" es el total de Rodri en cerveza; el contador de
-    // arriba sólo enseña los propios, nunca los de otro usuario).
-    expect(screen.queryByLabelText('Abrir clasificación de Bebidas')).toBeNull();
-    expect(screen.queryByLabelText('Abrir clasificación de Cerveza en Bebidas')).toBeNull();
-    expect(screen.queryByText('9')).toBeNull();
-  });
-
-  it('desplegar la sección enseña las categorías, no todavía sus eventos', async () => {
-    mockCargarMisViajes.mockResolvedValue(viajeConDosUsuarios(VIAJE_DOS_USUARIOS));
-    await renderPantalla();
-
-    await pulsar(screen.getByLabelText('Abrir Clasificación'));
-
-    expect(screen.getByLabelText('Abrir clasificación de Gotitas')).toBeTruthy();
-    expect(screen.getByLabelText('Abrir clasificación de Bebidas')).toBeTruthy();
-    // Las categorías ya se ven, pero sus eventos (y la clasificación en sí)
-    // todavía no: es un desplegable dentro de otro, no todo de golpe.
-    expect(screen.queryByLabelText('Abrir clasificación de Cerveza en Bebidas')).toBeNull();
-    expect(screen.queryByText('9')).toBeNull();
-  });
-
-  it('desplegar una categoría enseña sus eventos, no todavía la clasificación', async () => {
-    mockCargarMisViajes.mockResolvedValue(viajeConDosUsuarios(VIAJE_DOS_USUARIOS));
-    await renderPantalla();
-
-    await pulsar(screen.getByLabelText('Abrir Clasificación'));
-    await pulsar(screen.getByLabelText('Abrir clasificación de Bebidas'));
-
-    for (const nombreEvento of ['Cerveza', 'Copa de vino', 'Vermouth', 'Copazo']) {
-      expect(screen.getByLabelText(`Abrir clasificación de ${nombreEvento} en Bebidas`)).toBeTruthy();
-    }
-    // La otra categoría sigue cerrada: abrir una no abre las demás.
-    expect(screen.queryByLabelText('Abrir clasificación de Cacas en Gotitas')).toBeNull();
-    // Y el evento en sí, aunque ya se ve su cabecera, sigue sin enseñar la
-    // clasificación de usuarios.
-    expect(screen.queryByText('9')).toBeNull();
-  });
-
-  it('desplegar un evento, por fin, enseña la clasificación de usuarios de ese punto', async () => {
-    mockCargarMisViajes.mockResolvedValue(viajeConDosUsuarios(VIAJE_DOS_USUARIOS));
-    await renderPantalla();
-
-    await pulsar(screen.getByLabelText('Abrir Clasificación'));
-    await pulsar(screen.getByLabelText('Abrir clasificación de Bebidas'));
-    await pulsar(screen.getByLabelText('Abrir clasificación de Cerveza en Bebidas'));
-
-    // Rodri manda en Cerveza (9 contra el 5 de Dudu), justo lo que una
-    // clasificación por categoría (que sumaría cerveza+vino+vermú+copazo) no
-    // distinguiría evento a evento.
+    expect(screen.getByLabelText('Clasificación de Gotitas')).toBeTruthy();
+    expect(screen.getByLabelText('Clasificación de Bebidas')).toBeTruthy();
+    // "9" sólo puede venir de la fila de Rodri: el contador de arriba enseña
+    // únicamente los números propios.
     expect(screen.getByText('9')).toBeTruthy();
-    expect(screen.getByText('Rodri')).toBeTruthy();
-    // El evento hermano (Vermouth) sigue con su cabecera visible pero sin
-    // desplegar su propia clasificación: abrir uno no abre los demás.
-    expect(screen.getByLabelText('Abrir clasificación de Vermouth en Bebidas')).toBeTruthy();
+    // Rodri sale en las dos tablas (Gotitas y Bebidas).
+    expect(screen.getAllByText('Rodri')).toHaveLength(2);
+  });
+
+  it('tiene una columna por evento y una última con el total', async () => {
+    mockCargarMisViajes.mockResolvedValue(viajeConDosUsuarios(VIAJE_DOS_USUARIOS));
+    await renderPantalla();
+
+    for (const evento of ['Cacas', 'Gotitas', 'Cerveza', 'Copa de vino', 'Vermouth', 'Copazo']) {
+      expect(screen.getByLabelText(`Columna ${evento}`)).toBeTruthy();
+    }
+    // Una columna "Total" por tabla.
+    expect(screen.getAllByLabelText('Columna Total')).toHaveLength(2);
+  });
+
+  it('el total suma sólo las columnas de su propia tabla', async () => {
+    mockCargarMisViajes.mockResolvedValue(viajeConDosUsuarios(VIAJE_DOS_USUARIOS));
+    await renderPantalla();
+
+    // Dudu: Gotitas 3+1 = 4, Bebidas 5. Rodri: Gotitas 0, Bebidas 9+1 = 10.
+    expect(screen.getByText('4')).toBeTruthy();
+    expect(screen.getByText('10')).toBeTruthy();
+  });
+
+  it('ordena las filas de mayor a menor total', async () => {
+    mockCargarMisViajes.mockResolvedValue(viajeConDosUsuarios(VIAJE_DOS_USUARIOS));
+    await renderPantalla();
+
+    // Orden de aparición en pantalla: Gotitas (Dudu 4, Rodri 0) y luego
+    // Bebidas (Rodri 10, Dudu 5).
+    const nombres = screen
+      .getAllByText(/^(Dudu|Rodri)$/)
+      .map((nodo) => nodo.props.children as string);
+    expect(nombres).toEqual(['Dudu', 'Rodri', 'Rodri', 'Dudu']);
   });
 
   it('enseña la foto de quien la tiene y la inicial de quien no', async () => {
@@ -547,15 +527,9 @@ describe('clasificación por categoría, con subclasificación por evento', () =
     );
     await renderPantalla();
 
-    await pulsar(screen.getByLabelText('Abrir Clasificación'));
-    await pulsar(screen.getByLabelText('Abrir clasificación de Gotitas'));
-    await pulsar(screen.getByLabelText('Abrir clasificación de Cacas en Gotitas'));
-
     // Rodri no tiene avatarUrl: cae a la inicial.
     expect(screen.getAllByText('R').length).toBeGreaterThan(0);
-    // Dudu sí: se usa un <Image>, no la inicial "D" dentro de una fila de
-    // clasificación (la "D" del avatar grande de arriba del todo no existe
-    // en esta pantalla, sólo en Perfil).
+    // Dudu sí: se usa un <Image>, no la inicial "D".
     expect(screen.queryByText('D')).toBeNull();
   });
 });

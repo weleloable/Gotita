@@ -5,7 +5,10 @@
 
 - `viaje.test.tsx` — la pantalla de verdad: que el − no resta, que confirmar
   sí, que un toque temprano no confirma, que un conflicto de servidor no
-  escribe y avisa.
+  escribe y avisa, y que la clasificación sale en tablas (una por categoría,
+  columna por evento, total y orden).
+- `clasificacion.test.ts` — `filasDeClasificacion`: cuentas por columna, total
+  por fila, orden de mayor a menor y desempate por nombre.
 - `DialogoConfirmar.test.tsx` — el diálogo aislado: ventana de armado,
   cancelar inmediato, fondo, Escape.
 - `sw.test.ts` — ejecuta `public/sw.js` en un contexto aislado con `caches` y
