@@ -63,7 +63,10 @@ cuenta.
   que dos personas a la vez no se sobrescriban.
 - Los códigos de viaje se comprueban contra la tabla antes de asignarse.
 - Interfaz en castellano, incluidos los nombres de variables y funciones.
-- La clasificación son dos tablas (Gotitas y Bebidas), siempre visibles, sin
+- "Mi Viaje" tiene dos pestañas arriba: Gotita (contadores + Finalizar) y
+  Clasificación (tablas + Compartir el resultado), v1.0.8. Las tarjetas de los
+  contadores son compactas a propósito para que las seis quepan sin scroll.
+- La clasificación son dos tablas (Gotitas y Bebidas), sin
   desplegables (v1.0.7; antes iba en tres niveles cerrados por defecto, y se
   cambió a petición). Una fila por persona, una columna por EVENTO con su
   icono en la cabecera (Cacas, Gotitas / Cerveza, Copa de vino, Vermouth,

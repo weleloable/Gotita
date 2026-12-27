@@ -92,8 +92,8 @@ const estilos = StyleSheet.create({
     backgroundColor: tema.fondoElevado,
     borderRadius: radio.md,
     paddingVertical: 8,
-    paddingHorizontal: 10,
-    marginBottom: 14,
+    paddingHorizontal: 8,
+    marginBottom: 12,
   },
   cabeceraTabla: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4, paddingVertical: 6 },
   tituloTabla: { color: tema.textoTenue, fontSize: 14, fontWeight: '700' },
@@ -101,7 +101,7 @@ const estilos = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', minHeight: 42 },
   filaCabecera: { borderBottomWidth: 1, borderBottomColor: tema.borde, minHeight: 36 },
   celdaNombre: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 },
-  celdaNumero: { width: 42, alignItems: 'center', justifyContent: 'center' },
+  celdaNumero: { width: 36, alignItems: 'center', justifyContent: 'center' },
 
   avatarMini: {
     width: 26,

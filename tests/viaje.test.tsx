@@ -431,6 +431,8 @@ describe('finalizar viaje', () => {
     mockCargarMisViajes.mockResolvedValue([FINALIZADO]);
     await renderPantalla();
 
+    await pulsar(screen.getByLabelText('Pestaña Clasificación'));
+
     await pulsar(screen.getByLabelText('Copiar clasificación en texto'));
 
     expect(mockCopiarTexto).toHaveBeenCalledTimes(1);
@@ -443,6 +445,8 @@ describe('finalizar viaje', () => {
   it('y copia un prompt para IA que lleva los datos reales', async () => {
     mockCargarMisViajes.mockResolvedValue([FINALIZADO]);
     await renderPantalla();
+
+    await pulsar(screen.getByLabelText('Pestaña Clasificación'));
 
     await pulsar(screen.getByLabelText('Copiar prompt para IA'));
 
@@ -472,6 +476,7 @@ describe('clasificación en tablas, una por categoría', () => {
   it('se ve de entrada, sin desplegar nada, con una tabla por categoría', async () => {
     mockCargarMisViajes.mockResolvedValue(viajeConDosUsuarios(VIAJE_DOS_USUARIOS));
     await renderPantalla();
+    await pulsar(screen.getByLabelText('Pestaña Clasificación'));
 
     expect(screen.getByLabelText('Clasificación de Gotitas')).toBeTruthy();
     expect(screen.getByLabelText('Clasificación de Bebidas')).toBeTruthy();
@@ -485,6 +490,7 @@ describe('clasificación en tablas, una por categoría', () => {
   it('tiene una columna por evento y una última con el total', async () => {
     mockCargarMisViajes.mockResolvedValue(viajeConDosUsuarios(VIAJE_DOS_USUARIOS));
     await renderPantalla();
+    await pulsar(screen.getByLabelText('Pestaña Clasificación'));
 
     for (const evento of ['Cacas', 'Gotitas', 'Cerveza', 'Copa de vino', 'Vermouth', 'Copazo']) {
       expect(screen.getByLabelText(`Columna ${evento}`)).toBeTruthy();
@@ -496,6 +502,7 @@ describe('clasificación en tablas, una por categoría', () => {
   it('el total suma sólo las columnas de su propia tabla', async () => {
     mockCargarMisViajes.mockResolvedValue(viajeConDosUsuarios(VIAJE_DOS_USUARIOS));
     await renderPantalla();
+    await pulsar(screen.getByLabelText('Pestaña Clasificación'));
 
     // Dudu: Gotitas 3+1 = 4, Bebidas 5. Rodri: Gotitas 0, Bebidas 9+1 = 10.
     expect(screen.getByText('4')).toBeTruthy();
@@ -505,6 +512,7 @@ describe('clasificación en tablas, una por categoría', () => {
   it('ordena las filas de mayor a menor total', async () => {
     mockCargarMisViajes.mockResolvedValue(viajeConDosUsuarios(VIAJE_DOS_USUARIOS));
     await renderPantalla();
+    await pulsar(screen.getByLabelText('Pestaña Clasificación'));
 
     // Orden de aparición en pantalla: Gotitas (Dudu 4, Rodri 0) y luego
     // Bebidas (Rodri 10, Dudu 5).
@@ -526,10 +534,35 @@ describe('clasificación en tablas, una por categoría', () => {
       })
     );
     await renderPantalla();
+    await pulsar(screen.getByLabelText('Pestaña Clasificación'));
 
     // Rodri no tiene avatarUrl: cae a la inicial.
     expect(screen.getAllByText('R').length).toBeGreaterThan(0);
     // Dudu sí: se usa un <Image>, no la inicial "D".
     expect(screen.queryByText('D')).toBeNull();
+  });
+
+  it('se entra por la pestaña Gotita: contadores sí, tablas no', async () => {
+    mockCargarMisViajes.mockResolvedValue(viajeConDosUsuarios(VIAJE_DOS_USUARIOS));
+    await renderPantalla();
+
+    expect(screen.getByLabelText('Pestaña Gotita').props.accessibilityState.selected).toBe(true);
+    expect(screen.getByLabelText('Sumar uno a Cacas')).toBeTruthy();
+    expect(screen.queryByLabelText('Clasificación de Gotitas')).toBeNull();
+    // "9" sólo puede venir de la fila de Rodri en una tabla.
+    expect(screen.queryByText('9')).toBeNull();
+  });
+
+  it('la pestaña Clasificación enseña las tablas y esconde los contadores, y se puede volver', async () => {
+    mockCargarMisViajes.mockResolvedValue(viajeConDosUsuarios(VIAJE_DOS_USUARIOS));
+    await renderPantalla();
+
+    await pulsar(screen.getByLabelText('Pestaña Clasificación'));
+    expect(screen.getByLabelText('Clasificación de Bebidas')).toBeTruthy();
+    expect(screen.queryByLabelText('Sumar uno a Cacas')).toBeNull();
+
+    await pulsar(screen.getByLabelText('Pestaña Gotita'));
+    expect(screen.getByLabelText('Sumar uno a Cacas')).toBeTruthy();
+    expect(screen.queryByLabelText('Clasificación de Bebidas')).toBeNull();
   });
 });

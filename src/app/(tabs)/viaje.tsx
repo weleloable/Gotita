@@ -36,6 +36,10 @@ export default function PantallaViaje() {
   const insets = useSafeAreaInsets();
 
   const [refrescando, setRefrescando] = useState(false);
+  // Dos pestañas dentro de la pantalla: los contadores (Gotita) y las tablas
+  // (Clasificación). Se entra siempre por los contadores, que es lo que se usa
+  // a cada rato.
+  const [pestana, setPestana] = useState<'gotita' | 'clasificacion'>('gotita');
   // Evento pendiente de confirmar al restar. null = no hay diálogo abierto.
   const [porRestar, setPorRestar] = useState<{ clave: string; cuenta: number } | null>(null);
   // Aviso corto tras copiar o compartir el código ("Código copiado"). null =
@@ -310,6 +314,31 @@ export default function PantallaViaje() {
         </View>
       ) : (
         <>
+          <View style={estilos.pestanas} accessibilityRole="tablist">
+            {([
+              ['gotita', 'Gotita', ICONOS.gota],
+              ['clasificacion', 'Clasificación', ICONOS.trofeo],
+            ] as const).map(([clave, titulo, icono]) => {
+              const activa = pestana === clave;
+              return (
+                <Pressable
+                  key={clave}
+                  onPress={() => setPestana(clave)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: activa }}
+                  accessibilityLabel={`Pestaña ${titulo}`}
+                  style={[estilos.pestana, activa && estilos.pestanaActiva]}>
+                  <IconoDe spec={icono} size={16} color={activa ? tema.acento : tema.textoTenue} />
+                  <Text style={[estilos.pestanaTexto, activa && estilos.pestanaTextoActivo]}>
+                    {titulo}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {pestana === 'gotita' ? (
+            <>
           {(viaje.categorias ?? []).map((nombreCategoria) => {
             const categoria = CATEGORIAS[nombreCategoria];
             if (!categoria) return null;
@@ -364,26 +393,6 @@ export default function PantallaViaje() {
             );
           })}
 
-          <View style={estilos.seccion}>
-            <View style={estilos.tituloSeccionFila}>
-              <IconoDe spec={ICONOS.trofeo} size={18} color={tema.texto} />
-              <Text style={estilos.tituloSeccion}>Clasificación</Text>
-            </View>
-            {(viaje.categorias ?? []).map((nombreCategoria) => {
-              const categoria = CATEGORIAS[nombreCategoria];
-              if (!categoria) return null;
-              return (
-                <TablaClasificacion
-                  key={nombreCategoria}
-                  nombreCategoria={nombreCategoria}
-                  categoria={categoria}
-                  usuarios={viaje.usuarios ?? {}}
-                  userId={userId}
-                />
-              );
-            })}
-          </View>
-
           {viaje.activo && viaje.admin === userId ? (
             <View style={estilos.seccion}>
               <Pressable
@@ -404,6 +413,29 @@ export default function PantallaViaje() {
               </Pressable>
             </View>
           ) : null}
+
+            </>
+          ) : (
+            <>
+          <View style={estilos.seccion}>
+            <View style={estilos.tituloSeccionFila}>
+              <IconoDe spec={ICONOS.trofeo} size={18} color={tema.texto} />
+              <Text style={estilos.tituloSeccion}>Clasificación</Text>
+            </View>
+            {(viaje.categorias ?? []).map((nombreCategoria) => {
+              const categoria = CATEGORIAS[nombreCategoria];
+              if (!categoria) return null;
+              return (
+                <TablaClasificacion
+                  key={nombreCategoria}
+                  nombreCategoria={nombreCategoria}
+                  categoria={categoria}
+                  usuarios={viaje.usuarios ?? {}}
+                  userId={userId}
+                />
+              );
+            })}
+          </View>
 
           {!viaje.activo && viaje.admin === userId ? (
             <View style={estilos.seccion}>
@@ -430,6 +462,9 @@ export default function PantallaViaje() {
               {avisoReporte ? <Text style={estilos.avisoCodigo}>{avisoReporte}</Text> : null}
             </View>
           ) : null}
+
+            </>
+          )}
 
           <View style={estilos.pie}>
             <View style={estilos.filaCodigo}>
@@ -503,12 +538,33 @@ const estilos = StyleSheet.create({
     fontSize: 14,
   },
 
-  seccion: { marginTop: 28 },
+  pestanas: {
+    flexDirection: 'row',
+    backgroundColor: tema.fondoElevado,
+    borderRadius: radio.md,
+    padding: 4,
+    marginTop: 14,
+    gap: 4,
+  },
+  pestana: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 9,
+    borderRadius: radio.sm,
+  },
+  pestanaActiva: { backgroundColor: tema.tarjeta },
+  pestanaTexto: { color: tema.textoTenue, fontSize: 15, fontWeight: '700' },
+  pestanaTextoActivo: { color: tema.acento },
+
+  seccion: { marginTop: 18 },
   tituloSeccionFila: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginBottom: 12,
+    marginBottom: 8,
     marginLeft: 2,
   },
   tituloSeccion: { color: tema.texto, fontSize: 19, fontWeight: '800' },
@@ -521,26 +577,26 @@ const estilos = StyleSheet.create({
     borderWidth: 1,
     borderColor: tema.borde,
     borderRadius: radio.lg,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    marginBottom: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    marginBottom: 8,
   },
   tarjetaIcono: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: tema.fondoElevado,
     alignItems: 'center',
     justifyContent: 'center',
   },
   tarjetaTextos: { flex: 1 },
   tarjetaNombre: { color: tema.textoTenue, fontSize: 14, fontWeight: '600' },
-  tarjetaCuenta: { color: tema.texto, fontSize: 30, fontWeight: '800', lineHeight: 36 },
+  tarjetaCuenta: { color: tema.texto, fontSize: 26, fontWeight: '800', lineHeight: 30 },
 
   botonMenos: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: tema.fondoElevado,
@@ -550,14 +606,14 @@ const estilos = StyleSheet.create({
   botonMenosTexto: { color: tema.textoTenue, fontSize: 26, fontWeight: '700', lineHeight: 30 },
   botonDeshabilitado: { opacity: 0.35 },
   botonMas: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: tema.acento,
   },
-  botonMasTexto: { color: '#04121C', fontSize: 32, fontWeight: '800', lineHeight: 36 },
+  botonMasTexto: { color: '#04121C', fontSize: 28, fontWeight: '800', lineHeight: 32 },
   pulsado: { opacity: 0.7, transform: [{ scale: 0.94 }] },
 
   vacio: { alignItems: 'center', paddingTop: 70, paddingHorizontal: 12 },
