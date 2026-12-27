@@ -12,6 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AvisoInstalar } from '@/componentes/AvisoInstalar';
+import { DialogoBorrachera } from '@/componentes/DialogoBorrachera';
 import { DialogoConfirmar } from '@/componentes/DialogoConfirmar';
 import { TablaClasificacion } from '@/componentes/TablaClasificacion';
 import { CATEGORIAS } from '@/lib/categorias';
@@ -48,6 +49,9 @@ export default function PantallaViaje() {
   // Confirmación de "Finalizar viaje" (sólo el admin la ve). Reusa
   // DialogoConfirmar con unos textos propios, no los de restar un evento.
   const [porFinalizar, setPorFinalizar] = useState(false);
+  // Bebida pendiente del test del borracho (dibujar una figura) antes de
+  // sumarla. null = no hay diálogo abierto. Sólo las Bebidas pasan por aquí.
+  const [porBeber, setPorBeber] = useState<{ clave: string; nombre: string } | null>(null);
   const [finalizando, setFinalizando] = useState(false);
   // Aviso corto tras copiar la clasificación o el prompt de IA.
   const [avisoReporte, setAvisoReporte] = useState<string | null>(null);
@@ -180,6 +184,7 @@ export default function PantallaViaje() {
   // nuevo.
   useEffect(() => {
     setPorRestar(null);
+    setPorBeber(null);
   }, [viaje?.id]);
 
   function alPedirResta(claveEvento: string, cuentaActual: number) {
@@ -423,7 +428,11 @@ export default function PantallaViaje() {
                             <Text style={estilos.botonMenosTexto}>−</Text>
                           </Pressable>
                           <Pressable
-                            onPress={() => alPulsar(clave, 1)}
+                            onPress={() =>
+                              nombreCategoria === 'Bebidas'
+                                ? setPorBeber({ clave, nombre: evento.nombre })
+                                : alPulsar(clave, 1)
+                            }
                             accessibilityRole="button"
                             accessibilityLabel={`Sumar uno a ${evento.nombre}`}
                             style={({ pressed }) => [estilos.botonMas, pressed && estilos.pulsado]}>
@@ -501,6 +510,16 @@ export default function PantallaViaje() {
         textos={porRestar ? textosDeConfirmacion(porRestar.clave, porRestar.cuenta) : null}
         alConfirmar={alConfirmarResta}
         alCancelar={() => setPorRestar(null)}
+      />
+
+      <DialogoBorrachera
+        visible={porBeber !== null}
+        bebida={porBeber?.nombre ?? ''}
+        alAceptar={() => {
+          if (porBeber) alPulsar(porBeber.clave, 1);
+          setPorBeber(null);
+        }}
+        alCancelar={() => setPorBeber(null)}
       />
 
       <DialogoConfirmar

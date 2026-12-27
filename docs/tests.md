@@ -7,6 +7,10 @@
   sí, que un toque temprano no confirma, que un conflicto de servidor no
   escribe y avisa, y que la clasificación sale en tablas (una por categoría,
   columna por evento, total y orden).
+- `borrachera.test.ts` — la valoración del trazo (figura exacta ~100 %, más
+  temblor menos nota, figura equivocada o media figura baja, un toque suelto
+  da 0) y los niveles de borrachera. El flujo con el dedo está en
+  `viaje.test.tsx` ("bebidas: test del borracho").
 - `clasificacion.test.ts` — `filasDeClasificacion`: cuentas por columna, total
   por fila, orden de mayor a menor y desempate por nombre.
 - `DialogoConfirmar.test.tsx` — el diálogo aislado: ventana de armado,

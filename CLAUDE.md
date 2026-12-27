@@ -66,6 +66,13 @@ cuenta.
 - "Mi Viaje" tiene dos pestañas arriba: Gotita (contadores + Finalizar) y
   Clasificación (tablas + Compartir el resultado), v1.0.8. Las tarjetas de los
   contadores son compactas a propósito para que las seis quepan sin scroll.
+- Test del borracho (v1.0.11, pedido explícito): el + de una BEBIDA (categoría
+  `Bebidas`) abre `DialogoBorrachera`: hay que dibujar con el dedo un
+  triángulo, cuadrado o círculo al azar. Al soltar enseña el % de acierto
+  (`src/lib/borrachera.ts`, `valorarTrazo`) y un nivel de borrachera; "Aceptar"
+  suma, saque lo que saque (es un chiste, no una barrera). Sólo bebidas: cacas
+  y gotitas suman de un toque. Umbrales y tolerancia en `borrachera.ts`, a
+  afinar con dedos reales.
 - Sin scroll (pedido explícito): el código del viaje y "Finalizar" viven en la
   cabecera, pequeños, no como bloques al final. En iPhone instalado la raíz
   (`#root`) va `position: fixed` en `preparar-web.js`, porque con `height: 100%`

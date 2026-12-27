@@ -566,3 +566,91 @@ describe('clasificación en tablas, una por categoría', () => {
     expect(screen.queryByLabelText('Clasificación de Bebidas')).toBeNull();
   });
 });
+
+describe('bebidas: test del borracho antes de sumar', () => {
+  const VIAJE_BEBIDAS = [
+    {
+      ...viajeBase,
+      categorias: ['Gotitas', 'Bebidas'],
+      usuarios: { [USUARIO]: { nombre: 'Dudu', eventos: { cacas: 3, cervezas: 2 } } },
+    },
+  ];
+
+  /** Dibuja un cuadrado grande con el dedo sobre el lienzo. */
+  async function dibujar() {
+    const lienzo = screen.getByTestId('lienzo-borrachera');
+    const puntos = [
+      [50, 50],
+      [250, 50],
+      [250, 250],
+      [50, 250],
+      [50, 50],
+    ];
+    const evento = ([x, y]: number[]) => ({ nativeEvent: { locationX: x, locationY: y } });
+    await act(async () => {
+      fireEvent(lienzo, 'responderGrant', evento(puntos[0]));
+    });
+    for (const p of puntos.slice(1)) {
+      await act(async () => {
+        fireEvent(lienzo, 'responderMove', evento(p));
+      });
+    }
+    await act(async () => {
+      fireEvent(lienzo, 'responderRelease', evento(puntos[puntos.length - 1]));
+    });
+  }
+
+  it('el + de una bebida abre el dibujo y todavía no suma', async () => {
+    mockCargarMisViajes.mockResolvedValue(VIAJE_BEBIDAS);
+    await renderPantalla();
+
+    await pulsar(screen.getByLabelText('Sumar uno a Cerveza'));
+
+    expect(screen.getByTestId('lienzo-borrachera')).toBeTruthy();
+    expect(mockModificarEvento).not.toHaveBeenCalled();
+    // Sin dibujar nada no se puede aceptar.
+    expect(
+      screen.getByLabelText('Aceptar y sumar Cerveza').props.accessibilityState.disabled
+    ).toBe(true);
+  });
+
+  it('cancelar cierra el dibujo sin sumar', async () => {
+    mockCargarMisViajes.mockResolvedValue(VIAJE_BEBIDAS);
+    await renderPantalla();
+
+    await pulsar(screen.getByLabelText('Sumar uno a Cerveza'));
+    await pulsar(screen.getByLabelText('Cancelar'));
+
+    expect(screen.queryByTestId('lienzo-borrachera')).toBeNull();
+    expect(mockModificarEvento).not.toHaveBeenCalled();
+  });
+
+  it('dibujar enseña un porcentaje y un nivel, y aceptar suma una bebida', async () => {
+    mockCargarMisViajes.mockResolvedValue(VIAJE_BEBIDAS);
+    await renderPantalla();
+
+    await pulsar(screen.getByLabelText('Sumar uno a Cerveza'));
+    await dibujar();
+
+    expect(screen.getByText(/^\d+ %$/)).toBeTruthy();
+    expect(
+      screen.getByLabelText('Aceptar y sumar Cerveza').props.accessibilityState.disabled
+    ).toBe(false);
+
+    await pulsar(screen.getByLabelText('Aceptar y sumar Cerveza'));
+
+    expect(mockModificarEvento).toHaveBeenCalledTimes(1);
+    expect(mockModificarEvento).toHaveBeenCalledWith(1, USUARIO, 'cervezas', 1);
+    expect(screen.queryByTestId('lienzo-borrachera')).toBeNull();
+  });
+
+  it('las gotitas y las cacas siguen sumando de un toque, sin dibujo', async () => {
+    mockCargarMisViajes.mockResolvedValue(VIAJE_BEBIDAS);
+    await renderPantalla();
+
+    await pulsar(screen.getByLabelText('Sumar uno a Cacas'));
+
+    expect(screen.queryByTestId('lienzo-borrachera')).toBeNull();
+    expect(mockModificarEvento).toHaveBeenCalledWith(1, USUARIO, 'cacas', 1);
+  });
+});
