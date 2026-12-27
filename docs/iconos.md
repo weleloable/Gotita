@@ -29,9 +29,10 @@ deprisa con IA".
   sí: así se puede guardar como dato plano en `categorias.ts` o en el
   resultado de `textosDeConfirmacion`, y decidir cómo se pinta sólo al
   llegar a `<IconoDe spec={...} />`.
-- **Única excepción: la Pota usa el emoji 🤮** (`{ fuente: 'emoji', texto }`),
-  pedido expresamente: no hay un icono de línea de una cara vomitando. Un
-  test (`iconos.test.ts`) vigila que sea el único emoji del catálogo.
+- La Pota (`ICONOS.vomito`, `IconoVomito`) es una cara vomitando dibujada a
+  mano en el mismo estilo de línea (viewBox 24x24, trazo 1.8): ningún set
+  trae una. Se probó el emoji 🤮 y se descartó: no se puede teñir del azul de
+  los demás sin perder la cara, y desentonaba.
 - La gota (`ICONOS.gota`) es la MISMA silueta que el icono de la app —
   mismo path SVG, generado con la misma geometría de
   `scripts/generar-iconos.py` (envolvente circulo+ápice), no una imitación

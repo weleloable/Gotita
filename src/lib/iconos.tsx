@@ -7,8 +7,8 @@
 import Feather from '@expo/vector-icons/Feather';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type { ComponentProps } from 'react';
-import { Text, type ColorValue } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import type { ColorValue } from 'react-native';
+import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 
 /**
  * Sustituto de los emoji por iconos de línea minimalistas.
@@ -34,10 +34,7 @@ export type IconoSpec =
   | { fuente: 'gota' }
   | { fuente: 'feather'; nombre: ComponentProps<typeof Feather>['name'] }
   | { fuente: 'mci'; nombre: ComponentProps<typeof MaterialCommunityIcons>['name'] }
-  // Excepción a "iconos, no emoji", sólo donde no hay un icono de línea que sirva
-  // y se ha pedido el emoji expresamente (la Pota: 🤮). No admite `color`: el
-  // emoji lleva los suyos.
-  | { fuente: 'emoji'; texto: string };
+  | { fuente: 'vomito' };
 
 /**
  * Contorno exacto de la gota, generado a partir de la misma geometría que
@@ -77,6 +74,32 @@ export function IconoGota({ size = 20, color = '#000' }: PropsTamano) {
   );
 }
 
+/**
+ * Cara vomitando, para la Pota. Ningún set de iconos trae una (MaterialCommunity
+ * sólo tiene la cara "mareada"), así que está dibujada a mano en el mismo estilo
+ * de línea que el resto: ojos > <, boca abierta y dos chorros. Mismo viewBox
+ * 24x24 y mismo grosor que la gota, y admite `color` como cualquier otro.
+ */
+export function IconoVomito({ size = 20, color = '#000' }: PropsTamano) {
+  return (
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round">
+      <Circle cx={12} cy={9.5} r={7} />
+      <Path d="M7.9 7.7 L10 8.8 L7.9 9.9" />
+      <Path d="M16.1 7.7 L14 8.8 L16.1 9.9" />
+      <Ellipse cx={12} cy={12.8} rx={2.2} ry={1.5} />
+      <Path d="M10.7 14.6 V19.4 M13.3 14.6 V21.4" />
+    </Svg>
+  );
+}
+
 /** Dibuja lo que diga `spec`, sea de la fuente que sea. Un único punto de
  * entrada para no repetir el switch en cada pantalla. */
 export function IconoDe({
@@ -94,14 +117,8 @@ export function IconoDe({
       return (
         <MaterialCommunityIcons name={spec.nombre} size={size} color={color} testID={testID} />
       );
-    case 'emoji':
-      return (
-        <Text
-          testID={testID}
-          style={{ fontSize: size * 0.9, lineHeight: size * 1.15, textAlign: 'center' }}>
-          {spec.texto}
-        </Text>
-      );
+    case 'vomito':
+      return <IconoVomito size={size} color={color} />;
   }
 }
 
@@ -110,6 +127,7 @@ export function IconoDe({
 // mañana cambia el icono de "maleta" sólo se toca aquí.
 export const ICONOS = {
   gota: { fuente: 'gota' } as IconoSpec,
+  vomito: { fuente: 'vomito' } as IconoSpec,
   trofeo: { fuente: 'mci', nombre: 'trophy-outline' } as IconoSpec,
   suma: { fuente: 'mci', nombre: 'sigma' } as IconoSpec,
   maleta: { fuente: 'mci', nombre: 'bag-suitcase-outline' } as IconoSpec,

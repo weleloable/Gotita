@@ -30,7 +30,7 @@ const GLYPHS_FEATHER = glyphmap('feather');
 const GLYPHS_MCI = glyphmap('mci');
 
 function comprobarSpec(spec: IconoSpec, contexto: string) {
-  if (spec.fuente === 'gota' || spec.fuente === 'emoji') return; // no dependen de ningún glyphmap
+  if (spec.fuente === 'gota' || spec.fuente === 'vomito') return; // vectoriales propios, sin glyphmap
   const glyphs = spec.fuente === 'feather' ? GLYPHS_FEATHER : GLYPHS_MCI;
   if (!glyphs.has(spec.nombre)) {
     throw new Error(
@@ -70,15 +70,9 @@ describe('CATEGORIAS (el catálogo de eventos)', () => {
     }
   });
 
-  it('el emoji sólo se usa donde se pidió: la Pota (🤮) y nada más', () => {
-    const conEmoji = Object.values(CATEGORIAS).flatMap((categoria) => [
-      ...(categoria.icono.fuente === 'emoji' ? ['categoría'] : []),
-      ...Object.entries(categoria.eventos)
-        .filter(([, evento]) => evento.icono.fuente === 'emoji')
-        .map(([clave]) => clave),
-    ]);
-    expect(conEmoji).toEqual(['potas']);
-    expect(CATEGORIAS.Gotitas.eventos.potas.icono).toEqual({ fuente: 'emoji', texto: '🤮' });
+  it('la Pota usa su icono dibujado a mano (línea, del color del resto), no un emoji', () => {
+    expect(CATEGORIAS.Gotitas.eventos.potas.icono).toEqual(ICONOS.vomito);
+    expect(ICONOS.vomito).toEqual({ fuente: 'vomito' });
   });
 });
 

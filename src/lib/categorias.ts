@@ -37,8 +37,8 @@ export const CATEGORIAS: Record<string, CategoriaInfo> = {
       // JSON `usuarios` de Supabase — renombrar la clave exigiría migrar
       // datos, renombrar sólo lo que se enseña no.
       pises: { nombre: 'Gotitas', icono: ICONOS.gota },
-      // Emoji a petición expresa (no hay icono de línea de una cara vomitando).
-      potas: { nombre: 'Pota', icono: { fuente: 'emoji', texto: '🤮' } },
+      // Icono propio (`IconoVomito`): ningún set trae una cara vomitando.
+      potas: { nombre: 'Pota', icono: ICONOS.vomito },
     },
     filas: [['cacas', 'pises'], ['potas']],
   },

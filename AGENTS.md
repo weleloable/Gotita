@@ -25,7 +25,7 @@ npm run iconos                                # regenera public/iconos (necesita
   "para ir más rápido". Detalle: `docs/pwa.md`.
 - **Toda tarea que cambie comportamiento sube la versión** en `app.json`,
   `package.json` y `package-lock.json` a la vez.
-- **Iconos, no emoji.** (Única excepción: la Pota, 🤮, a petición.) Todo pasa por `src/lib/iconos.tsx`
+- **Iconos, no emoji.** Todo pasa por `src/lib/iconos.tsx`
   (`<IconoDe spec={...} />`). Importar `@expo/vector-icons` siempre desde el
   submódulo (`import Feather from '@expo/vector-icons/Feather'`), nunca del
   barrel — el barrel mete las ~20 familias de fuentes en el bundle web.
