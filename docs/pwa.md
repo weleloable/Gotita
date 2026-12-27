@@ -58,6 +58,26 @@ Expo hay que recapturarlo (`npx expo export --platform web` y copiar el
   dentro son Safari, Apple obliga a WebKit, pero sin su menú de compartir) se
   avisa de que hace falta abrir con Safari.
 
+## Aviso de versión nueva (v1.0.14)
+
+El sw nuevo se activa solo (`skipWaiting` + `clients.claim`), pero la página
+ya abierta sigue con el JS viejo, y una PWA puede llevar días en segundo plano
+sin navegar (que es cuando el navegador busca un sw nuevo). Se resuelve en
+`src/lib/actualizacion.ts` + `src/componentes/AvisoActualizacion.tsx`
+(montado en `_layout.tsx`):
+
+- **Buscar:** `registration.update()` al volver a la app (`visibilitychange`)
+  y cada 30 min.
+- **Avisar:** al activarse, el sw manda `{ tipo: 'version-del-sw', version }`
+  a las ventanas abiertas (`public/sw.js`). La página compara con su propia
+  versión, que saca del nombre del bundle (`entry-<hash>.js`, 12 primeros
+  caracteres: la misma `VERSION` que `preparar-web.js` escribe en el sw). Si
+  difieren sale la franja "Hay una versión nueva" con Actualizar (recarga) y
+  Luego. Si coinciden no sale: es quien acaba de abrir la versión nueva.
+- No recarga sola, para no cortar a alguien a mitad de un dibujo o un guardado.
+- **Limitación:** sólo avisa a quien ya tenga una versión con esto (>= 1.0.14).
+  Quien tenga una anterior abierta tiene que recargar a mano una vez.
+
 ## Versión y caché de Metro
 
 Perfil enseña la versión de la app abajo del todo (`Gotita v1.0.4`), leída

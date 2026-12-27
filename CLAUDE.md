@@ -66,6 +66,9 @@ cuenta.
 - "Mi Viaje" tiene dos pestañas arriba: Gotita (contadores + Finalizar) y
   Clasificación (tablas + Compartir el resultado), v1.0.8. Las tarjetas de los
   contadores son compactas a propósito para que las seis quepan sin scroll.
+- Aviso de versión nueva (v1.0.14): franja "Hay una versión nueva" con
+  Actualizar, porque las PWA instaladas no se recargaban solas. Detalle y
+  limitación en `docs/pwa.md`.
 - Gotitas tiene tres eventos (v1.0.13): Cacas, Gotitas (clave `pises`) y Pota
   (clave `potas`). Para no pasar de pantalla, `CATEGORIAS.Gotitas.filas` pone
   Cacas y Gotitas lado a lado (tarjetas compactas) y la Pota debajo, a todo el

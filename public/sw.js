@@ -56,6 +56,18 @@ self.addEventListener('activate', (evento) => {
         nombres.filter((n) => n.startsWith('gotita-') && n !== CACHE).map((n) => caches.delete(n))
       );
       await self.clients.claim();
+      // Avisa a las ventanas ya abiertas de qué versión manda ahora. Una app
+      // instalada puede llevar días abierta con el código viejo (el sw nuevo
+      // se activa solo, pero la página no se recarga); con esto sabe que se
+      // ha quedado atrás y puede ofrecer recargar. Ver `src/lib/actualizacion.ts`.
+      try {
+        const ventanas = await self.clients.matchAll({ type: 'window' });
+        for (const ventana of ventanas) {
+          ventana.postMessage({ tipo: 'version-del-sw', version: VERSION });
+        }
+      } catch (error) {
+        // Avisar es un extra: si falla, la activación no debe fallar con él.
+      }
     })()
   );
 });

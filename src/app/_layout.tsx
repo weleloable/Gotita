@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AvisoActualizacion } from '@/componentes/AvisoActualizacion';
 import { AuthProvider } from '@/lib/auth';
 import { tema } from '@/lib/tema';
 import { ViajesProvider } from '@/lib/viajesContext';
@@ -36,6 +37,7 @@ export default function RootLayout() {
               options={{ title: 'Nueva contraseña' }}
             />
           </Stack>
+          <AvisoActualizacion />
         </ViajesProvider>
       </AuthProvider>
     </SafeAreaProvider>

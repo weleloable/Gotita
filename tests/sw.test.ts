@@ -55,6 +55,12 @@ type Entorno = {
 };
 
 let entorno: Entorno;
+/** Ventanas "abiertas" de mentira: cada una apunta lo que el sw le manda. */
+let ventanasAbiertas: { mensajes: unknown[]; postMessage: (m: unknown) => void }[] = [];
+function ventanaFalsa() {
+  const mensajes: unknown[] = [];
+  return { mensajes, postMessage: (m: unknown) => mensajes.push(m) };
+}
 
 /** Monta el sw en un contexto aislado y devuelve con qué hablar con él. */
 function montarSw(fuente = swFuente) {
@@ -78,7 +84,10 @@ function montarSw(fuente = swFuente) {
     location: new URL(SCOPE),
     registration: { scope: SCOPE },
     skipWaiting: async () => undefined,
-    clients: { claim: async () => undefined },
+    clients: {
+      claim: async () => undefined,
+      matchAll: async () => ventanasAbiertas,
+    },
     addEventListener: (tipo: string, fn: (e: unknown) => void) => {
       (manejadores[tipo] ??= []).push(fn);
     },
@@ -267,6 +276,28 @@ describe('service worker, ejecutado', () => {
     await disparar('activate', {});
 
     expect([...entorno.caches.keys()].sort()).toEqual(['gotita-abc123', 'otra-cosa']);
+  });
+
+  it('al activarse avisa a las ventanas abiertas de su versión, para que sepan si se han quedado atrás', async () => {
+    ventanasAbiertas = [ventanaFalsa(), ventanaFalsa()];
+    montarSw(SW_DE_BUILD());
+    await disparar('install', {});
+
+    await disparar('activate', {});
+
+    for (const ventana of ventanasAbiertas) {
+      expect(ventana.mensajes).toEqual([{ tipo: 'version-del-sw', version: 'abc123' }]);
+    }
+  });
+
+  it('si avisar falla, activar no falla con ello', async () => {
+    montarSw(SW_DE_BUILD());
+    (entorno.self.clients as { matchAll: () => Promise<never> }).matchAll = async () => {
+      throw new Error('sin permiso');
+    };
+    await disparar('install', {});
+
+    await expect(disparar('activate', {})).resolves.toBeNull();
   });
 
   it('el nombre de la caché lleva la versión una sola vez', async () => {
