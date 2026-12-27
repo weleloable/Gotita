@@ -53,7 +53,7 @@ function inyectarPwa(html, base) {
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Gotita" />
-    <style>html,body{background-color:#0B1020}body{overscroll-behavior-y:none}</style>
+    <style>html,body{background-color:#0B1020}body{overscroll-behavior-y:none}#root{position:fixed;top:0;right:0;bottom:0;left:0}</style>
     <script>
       // Capturado aquí y no en el componente: Chrome dispara este evento una
       // sola vez por carga, en cuanto la web cumple los criterios, que suele

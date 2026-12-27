@@ -66,6 +66,10 @@ cuenta.
 - "Mi Viaje" tiene dos pestañas arriba: Gotita (contadores + Finalizar) y
   Clasificación (tablas + Compartir el resultado), v1.0.8. Las tarjetas de los
   contadores son compactas a propósito para que las seis quepan sin scroll.
+- Sin scroll (pedido explícito): el código del viaje y "Finalizar" viven en la
+  cabecera, pequeños, no como bloques al final. En iPhone instalado la raíz
+  (`#root`) va `position: fixed` en `preparar-web.js`, porque con `height: 100%`
+  quedaba una franja vacía de ~60 px bajo la barra de pestañas.
 - La clasificación son dos tablas (Gotitas y Bebidas), sin
   desplegables (v1.0.7; antes iba en tres niveles cerrados por defecto, y se
   cambió a petición). Una fila por persona, una columna por EVENTO con su

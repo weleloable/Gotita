@@ -270,7 +270,7 @@ export default function PantallaViaje() {
       style={estilos.pantalla}
       contentContainerStyle={[
         estilos.contenido,
-        { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 },
+        { paddingTop: insets.top + 16, paddingBottom: 12 },
       ]}
       refreshControl={
         <RefreshControl refreshing={refrescando} onRefresh={alRefrescar} tintColor={tema.acento} />
@@ -279,8 +279,53 @@ export default function PantallaViaje() {
         <View style={estilos.saludoFila}>
           <IconoDe spec={ICONOS.gota} size={16} color={tema.textoTenue} />
           <Text style={estilos.saludo}>Hola, {nombreUsuario.split(' ')[0] || 'tú'}</Text>
+          {viaje && pestana === 'gotita' ? (
+            <View style={estilos.filaCodigo}>
+              <Pressable
+                onPress={alPulsarCodigo}
+                accessibilityRole="button"
+                accessibilityLabel="Copiar código del viaje"
+                hitSlop={8}>
+                <Text style={avisoCodigo ? estilos.avisoCodigo : estilos.codigo}>
+                  {avisoCodigo ?? `Código ${viaje.codigo}`}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={alCompartirCodigo}
+                accessibilityRole="button"
+                accessibilityLabel="Compartir código del viaje"
+                hitSlop={8}>
+                <IconoDe spec={ICONOS.compartir} size={16} color={tema.textoTenue} />
+              </Pressable>
+            </View>
+          ) : null}
         </View>
-        {viaje ? <Text style={estilos.nombreViaje}>{viaje.nombre}</Text> : null}
+        {viaje ? (
+          <View style={estilos.tituloFila}>
+            <Text style={estilos.nombreViaje} numberOfLines={1}>
+              {viaje.nombre}
+            </Text>
+            {viaje.activo && viaje.admin === userId ? (
+              <Pressable
+                onPress={alPedirFinalizar}
+                disabled={finalizando}
+                accessibilityRole="button"
+                accessibilityLabel="Finalizar viaje"
+                hitSlop={6}
+                style={({ pressed }) => [
+                  estilos.botonFinalizar,
+                  pressed && estilos.pulsado,
+                  finalizando && estilos.botonDeshabilitado,
+                ]}>
+                {finalizando ? (
+                  <ActivityIndicator size="small" color={tema.peligro} />
+                ) : (
+                  <Text style={estilos.botonFinalizarTexto}>Finalizar</Text>
+                )}
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
       </View>
 
       {viaje && !viaje.activo ? (
@@ -393,27 +438,6 @@ export default function PantallaViaje() {
             );
           })}
 
-          {viaje.activo && viaje.admin === userId ? (
-            <View style={estilos.seccion}>
-              <Pressable
-                onPress={alPedirFinalizar}
-                disabled={finalizando}
-                accessibilityRole="button"
-                accessibilityLabel="Finalizar viaje"
-                style={({ pressed }) => [
-                  estilos.botonFinalizar,
-                  pressed && estilos.pulsado,
-                  finalizando && estilos.botonDeshabilitado,
-                ]}>
-                {finalizando ? (
-                  <ActivityIndicator color={tema.peligro} />
-                ) : (
-                  <Text style={estilos.botonFinalizarTexto}>Finalizar viaje</Text>
-                )}
-              </Pressable>
-            </View>
-          ) : null}
-
             </>
           ) : (
             <>
@@ -443,6 +467,7 @@ export default function PantallaViaje() {
                 <IconoDe spec={ICONOS.compartir} size={18} color={tema.texto} />
                 <Text style={estilos.tituloSeccion}>Compartir el resultado</Text>
               </View>
+              <View style={estilos.filaReporte}>
               <Pressable
                 onPress={alCopiarClasificacion}
                 accessibilityRole="button"
@@ -457,35 +482,15 @@ export default function PantallaViaje() {
                 accessibilityLabel="Copiar prompt para IA"
                 style={({ pressed }) => [estilos.botonReporte, pressed && estilos.pulsado]}>
                 <IconoDe spec={ICONOS.ia} size={16} color={tema.acento} />
-                <Text style={estilos.botonReporteTexto}>Copiar prompt para una IA</Text>
+                <Text style={estilos.botonReporteTexto}>Prompt para IA</Text>
               </Pressable>
+              </View>
               {avisoReporte ? <Text style={estilos.avisoCodigo}>{avisoReporte}</Text> : null}
             </View>
           ) : null}
 
             </>
           )}
-
-          <View style={estilos.pie}>
-            <View style={estilos.filaCodigo}>
-              <Pressable
-                onPress={alPulsarCodigo}
-                accessibilityRole="button"
-                accessibilityLabel="Copiar código del viaje"
-                hitSlop={8}>
-                <Text style={estilos.codigo}>Código del viaje: {viaje.codigo}</Text>
-              </Pressable>
-              <Pressable
-                onPress={alCompartirCodigo}
-                accessibilityRole="button"
-                accessibilityLabel="Compartir código del viaje"
-                hitSlop={8}
-                style={estilos.botonCompartirCodigo}>
-                <IconoDe spec={ICONOS.compartir} size={16} color={tema.textoTenue} />
-              </Pressable>
-            </View>
-            {avisoCodigo ? <Text style={estilos.avisoCodigo}>{avisoCodigo}</Text> : null}
-          </View>
         </>
       )}
 
@@ -515,8 +520,9 @@ const estilos = StyleSheet.create({
 
   cabecera: { gap: 2 },
   saludoFila: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  tituloFila: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2 },
   saludo: { color: tema.textoTenue, fontSize: 15, fontWeight: '600' },
-  nombreViaje: { color: tema.texto, fontSize: 28, fontWeight: '800', marginTop: 2 },
+  nombreViaje: { color: tema.texto, fontSize: 28, fontWeight: '800', flex: 1 },
 
   avisoFinalizado: {
     flexDirection: 'row',
@@ -641,23 +647,24 @@ const estilos = StyleSheet.create({
   botonPrincipalTexto: { color: '#04121C', fontSize: 16, fontWeight: '800' },
   enlaceVacio: { color: tema.acento, fontSize: 15, fontWeight: '700', marginTop: 22 },
 
-  pie: { marginTop: 36, alignItems: 'center', gap: 8 },
-  filaCodigo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  codigo: { color: tema.textoTenue, fontSize: 14, letterSpacing: 0.5 },
-  botonCompartirCodigo: { padding: 4 },
+  filaCodigo: { flexDirection: 'row', alignItems: 'center', gap: 8, marginLeft: 'auto' },
+  codigo: { color: tema.textoTenue, fontSize: 13, letterSpacing: 0.5 },
   avisoCodigo: { color: tema.acento, fontSize: 13, fontWeight: '700' },
 
   botonFinalizar: {
-    borderRadius: radio.md,
-    paddingVertical: 15,
+    borderRadius: radio.sm,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: tema.peligro,
   },
-  botonFinalizarTexto: { color: tema.peligro, fontSize: 15, fontWeight: '800' },
+  botonFinalizarTexto: { color: tema.peligro, fontSize: 13, fontWeight: '800' },
+  filaReporte: { flexDirection: 'row', gap: 10 },
 
   botonReporte: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -665,9 +672,9 @@ const estilos = StyleSheet.create({
     borderWidth: 1,
     borderColor: tema.borde,
     borderRadius: radio.md,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
     marginBottom: 10,
   },
-  botonReporteTexto: { color: tema.texto, fontSize: 15, fontWeight: '700' },
+  botonReporteTexto: { color: tema.texto, fontSize: 14, fontWeight: '700' },
 });

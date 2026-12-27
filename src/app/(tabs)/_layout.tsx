@@ -46,9 +46,10 @@ export default function LayoutPestanas() {
           backgroundColor: tema.fondoElevado,
           borderTopColor: tema.borde,
           borderTopWidth: 1,
-          height: 54 + abajo,
-          paddingTop: 4,
-          paddingBottom: 4 + abajo,
+          // 49 es lo que necesitan icono + etiqueta; menos y la etiqueta sale
+          // cortada por abajo.
+          height: 49 + abajo,
+          paddingBottom: abajo,
         },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
       }}>
