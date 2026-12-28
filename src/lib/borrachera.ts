@@ -1,6 +1,6 @@
 /**
  * El "test del borracho": al sumar una bebida hay que dibujar con el dedo una
- * figura sencilla (triángulo, cuadrado o círculo). Se valora lo bien que se
+ * figura al azar (de un triángulo a una luna creciente). Se valora lo bien que se
  * ha seguido el contorno y, según el porcentaje, se dice lo borracho que
  * estás. Es un chiste: no mide alcohol de verdad.
  *
@@ -9,18 +9,96 @@
  */
 
 export type Punto = { x: number; y: number };
-export type Figura = 'triangulo' | 'cuadrado' | 'circulo';
+export type Figura =
+  | 'triangulo'
+  | 'cuadrado'
+  | 'circulo'
+  | 'estrella'
+  | 'rayo'
+  | 'casa'
+  | 'flecha'
+  | 'pez'
+  | 'luna';
 
-export const FIGURAS: Figura[] = ['triangulo', 'cuadrado', 'circulo'];
+export const FIGURAS: Figura[] = [
+  'triangulo',
+  'cuadrado',
+  'circulo',
+  'estrella',
+  'rayo',
+  'casa',
+  'flecha',
+  'pez',
+  'luna',
+];
 
+/** Con su artículo, para decir "Dibuja una casa" sin faltas. */
 export const NOMBRE_DE_FIGURA: Record<Figura, string> = {
-  triangulo: 'triángulo',
-  cuadrado: 'cuadrado',
-  circulo: 'círculo',
+  triangulo: 'un triángulo',
+  cuadrado: 'un cuadrado',
+  circulo: 'un círculo',
+  estrella: 'una estrella',
+  rayo: 'un rayo',
+  casa: 'una casa',
+  flecha: 'una flecha',
+  pez: 'un pez',
+  luna: 'una luna creciente',
 };
 
 export function figuraAlAzar(azar: () => number = Math.random): Figura {
   return FIGURAS[Math.min(FIGURAS.length - 1, Math.floor(azar() * FIGURAS.length))];
+}
+
+type Unitario = [number, number];
+
+/** Figuras de varios lados sin simetría, en coordenadas 0-1 (el último punto repite el primero). */
+const POLIGONOS: Partial<Record<Figura, Unitario[]>> = {
+  triangulo: [[0.5, 0.14], [0.89, 0.8], [0.11, 0.8], [0.5, 0.14]],
+  cuadrado: [[0.17, 0.17], [0.83, 0.17], [0.83, 0.83], [0.17, 0.83], [0.17, 0.17]],
+  rayo: [
+    [0.58, 0.1], [0.25, 0.55], [0.46, 0.55], [0.36, 0.9],
+    [0.76, 0.4], [0.54, 0.4], [0.7, 0.1], [0.58, 0.1],
+  ],
+  casa: [
+    [0.12, 0.88], [0.12, 0.48], [0.45, 0.16], [0.62, 0.29], [0.62, 0.16],
+    [0.74, 0.16], [0.74, 0.38], [0.88, 0.48], [0.88, 0.88], [0.12, 0.88],
+  ],
+  flecha: [
+    [0.1, 0.3], [0.52, 0.42], [0.46, 0.16], [0.9, 0.55],
+    [0.4, 0.88], [0.48, 0.62], [0.12, 0.52], [0.1, 0.3],
+  ],
+  pez: [
+    [0.1, 0.5], [0.3, 0.28], [0.55, 0.25], [0.72, 0.42], [0.9, 0.25],
+    [0.84, 0.52], [0.9, 0.8], [0.72, 0.6], [0.52, 0.76], [0.28, 0.7], [0.1, 0.5],
+  ],
+};
+
+function estrellaTorcida(): Unitario[] {
+  // Cinco puntas de distinto largo: ninguna se repite al girarla.
+  const largos = [0.4, 0.33, 0.42, 0.35, 0.38];
+  const puntos: Unitario[] = [];
+  for (let i = 0; i < 10; i++) {
+    const radio = i % 2 === 0 ? largos[i / 2] : 0.17;
+    const angulo = -Math.PI / 2 + (i * Math.PI) / 5;
+    puntos.push([0.5 + radio * Math.cos(angulo), 0.52 + radio * Math.sin(angulo)]);
+  }
+  puntos.push(puntos[0]);
+  return puntos;
+}
+
+function lunaCreciente(): Unitario[] {
+  // Dos arcos (círculo grande y círculo pequeño desplazado), girada 25 grados.
+  const giro = (25 * Math.PI) / 180;
+  const grados = (g: number) => (g * Math.PI) / 180;
+  const puntos: Unitario[] = [];
+  for (let g = 48.8; g <= 311.2; g += 5) puntos.push([0.5 + 0.38 * Math.cos(grados(g)), 0.5 + 0.38 * Math.sin(grados(g))]);
+  for (let g = 287.5; g >= 72.5; g -= 5) puntos.push([0.66 + 0.3 * Math.cos(grados(g)), 0.5 + 0.3 * Math.sin(grados(g))]);
+  puntos.push(puntos[0]);
+  return puntos.map(([x, y]) => {
+    const dx = x - 0.5;
+    const dy = y - 0.5;
+    return [0.5 + dx * Math.cos(giro) - dy * Math.sin(giro), 0.5 + dx * Math.sin(giro) + dy * Math.cos(giro)];
+  });
 }
 
 /** Contorno de la figura como polígono cerrado (el último punto repite el primero). */
@@ -34,23 +112,9 @@ export function contornoDe(figura: Figura, tam: number): Punto[] {
       return { x: centro + radio * Math.cos(angulo), y: centro + radio * Math.sin(angulo) };
     });
   }
-  if (figura === 'cuadrado') {
-    const a = tam * 0.17;
-    const b = tam - a;
-    return [
-      { x: a, y: a },
-      { x: b, y: a },
-      { x: b, y: b },
-      { x: a, y: b },
-      { x: a, y: a },
-    ];
-  }
-  return [
-    { x: tam * 0.5, y: tam * 0.14 },
-    { x: tam * 0.89, y: tam * 0.8 },
-    { x: tam * 0.11, y: tam * 0.8 },
-    { x: tam * 0.5, y: tam * 0.14 },
-  ];
+  const unitario =
+    figura === 'estrella' ? estrellaTorcida() : figura === 'luna' ? lunaCreciente() : POLIGONOS[figura]!;
+  return unitario.map(([x, y]) => ({ x: x * tam, y: y * tam }));
 }
 
 function distancia(a: Punto, b: Punto): number {

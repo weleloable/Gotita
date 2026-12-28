@@ -40,7 +40,7 @@ const SIN_GESTOS_DEL_NAVEGADOR = { touchAction: 'none' } as unknown as ViewStyle
 
 /**
  * El test del borracho: para sumar una bebida hay que dibujar con el dedo la
- * figura que sale (triángulo, cuadrado o círculo). Al levantar el dedo enseña
+ * figura que sale (triángulo, estrella, casa, rayo...). Al levantar el dedo enseña
  * el porcentaje de acierto y lo borracho que estás; "Sumar" suma la bebida
  * (siempre, saque lo que saque: es un chiste, no una barrera).
  *
@@ -104,12 +104,12 @@ export function DialogoBorrachera({ visible, bebida, alAceptar, alCancelar }: Pr
             Antes de la {bebida.toLowerCase()}...
           </Text>
           <Text style={estilos.instruccion}>
-            Dibuja un {NOMBRE_DE_FIGURA[figura]} siguiendo la línea.
+            Dibuja {NOMBRE_DE_FIGURA[figura]} siguiendo la línea.
           </Text>
 
           <View
             testID="lienzo-borrachera"
-            accessibilityLabel={`Lienzo: dibuja un ${NOMBRE_DE_FIGURA[figura]}`}
+            accessibilityLabel={`Lienzo: dibuja ${NOMBRE_DE_FIGURA[figura]}`}
             style={[estilos.lienzo, { width: lado, height: lado }, SIN_GESTOS_DEL_NAVEGADOR]}
             onStartShouldSetResponder={() => true}
             onMoveShouldSetResponder={() => true}

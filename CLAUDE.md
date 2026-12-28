@@ -75,7 +75,7 @@ cuenta.
   ancho. Los viajes anteriores no tienen la clave `potas`: se lee como 0.
 - Test del borracho (v1.0.11, pedido explícito): el + de una BEBIDA (categoría
   `Bebidas`) abre `DialogoBorrachera`: hay que dibujar con el dedo un
-  triángulo, cuadrado o círculo al azar. Al soltar enseña el % de acierto
+  una figura al azar (triángulo, cuadrado, círculo, estrella, rayo, casa, flecha, pez o luna; las nuevas son asimétricas). Al soltar enseña el % de acierto
   (`src/lib/borrachera.ts`, `valorarTrazo`) y un nivel de borrachera; "Aceptar"
   suma, saque lo que saque (es un chiste, no una barrera). Sólo bebidas: cacas
   y gotitas suman de un toque. Umbrales y tolerancia en `borrachera.ts`, a
