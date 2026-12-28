@@ -55,30 +55,6 @@ function inyectarPwa(html, base) {
     <meta name="apple-mobile-web-app-title" content="Gotita" />
     <style>html,body{background-color:#0B1020}body{overscroll-behavior-y:none}#root{position:fixed;top:0;right:0;bottom:0;left:0}</style>
     <script>
-      // iPhone con la app instalada: el alto que el navegador da a la página
-      // puede quedarse corto (la app sale "desplazada hacia arriba", con una
-      // franja vacía bajo la barra de pestañas). El alto real de la pantalla
-      // sí es fiable, así que se le impone a #root. Sólo iPhone y sólo
-      // instalada: en cualquier otro sitio no se toca nada.
-      (function () {
-        var esIPhone = /iPhone|iPod/.test(navigator.userAgent);
-        if (!esIPhone || !navigator.standalone) return;
-        function ajustar() {
-          var raiz = document.getElementById('root');
-          if (!raiz) return;
-          var largo = Math.max(screen.width, screen.height);
-          var corto = Math.min(screen.width, screen.height);
-          var retrato = window.matchMedia('(orientation: portrait)').matches;
-          raiz.style.height = (retrato ? largo : corto) + 'px';
-        }
-        document.addEventListener('DOMContentLoaded', ajustar);
-        window.addEventListener('load', ajustar);
-        window.addEventListener('resize', ajustar);
-        window.addEventListener('orientationchange', function () { setTimeout(ajustar, 150); });
-        ajustar();
-      })();
-    </script>
-    <script>
       // Capturado aquí y no en el componente: Chrome dispara este evento una
       // sola vez por carga, en cuanto la web cumple los criterios, que suele
       // ser antes de que React monte nada. Si el usuario está en /login (la

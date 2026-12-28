@@ -80,12 +80,13 @@ cuenta.
   suma, saque lo que saque (es un chiste, no una barrera). Sólo bebidas: cacas
   y gotitas suman de un toque. Umbrales y tolerancia en `borrachera.ts`, a
   afinar con dedos reales.
-- iPhone instalado (v1.0.18): `preparar-web.js` inyecta un script que fija el alto
-  de `#root` a `screen.height` (sólo iPhone + `navigator.standalone`), porque
-  el alto que da el navegador se quedaba corto y la app salía desplazada hacia
-  arriba. Perfil enseña una línea de diagnóstico (`ventana · pantalla · app ·
-  seguro`, `src/lib/pantalla.ts`) para ver las medidas reales; quitarla cuando
-  esté resuelto y confirmado.
+- iPhone instalado (v1.0.18-19): se probó fijar el alto de `#root` a
+  `screen.height` por JavaScript y en un iPhone real la barra de pestañas se
+  salió de la pantalla (el área visible es MENOR que `screen.height`), así que
+  se quitó en la v1.0.19 y hay un test que impide volver a ponerlo. No tocar
+  el alto con JS sin medir antes. Perfil enseña una línea de diagnóstico
+  (`ventana · pantalla · app · seguro`, `src/lib/pantalla.ts`) con las medidas
+  reales del dispositivo; quitarla cuando esté resuelto y confirmado.
 - Sin scroll (pedido explícito): el código del viaje y "Finalizar" viven en la
   cabecera, pequeños, no como bloques al final. En iPhone instalado la raíz
   (`#root`) va `position: fixed` en `preparar-web.js`, porque con `height: 100%`
